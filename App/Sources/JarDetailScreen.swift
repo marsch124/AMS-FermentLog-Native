@@ -6,6 +6,8 @@ struct JarDetailScreen: View {
     @EnvironmentObject var store: Store
     /// The head card's picture opened large.
     @State private var viewing: Int? = PictureArgs.has("openViewer") ? 0 : nil   // pictures: opens the head picture large
+    /// 6.9: the Taste test action opens this jar scrolled to its Timeline.
+    @MainActor static var scrollToTimeline: String?
 
     var body: some View {
         if let b = store.data.batch(batchID) {
@@ -19,19 +21,25 @@ struct JarDetailScreen: View {
 
     private func content(_ b: Batch) -> some View {
         let status = Logic.batchStatus(b)
-        return ScrollView {
+        return ScrollViewReader { reader in ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 hero(b, status)
                 if !b.photos.isEmpty { PhotoStrip(names: .constant(b.photos), editable: false, area: .jars) }
                 facts(b)
                 if status == .fermenting { JarBurpBlock(batch: b) }
                 if !b.plan.isEmpty { JarPlanBlock(batch: b) }
-                JarTimelineBlock(batch: b)
+                JarTimelineBlock(batch: b).id("timeline")
                 if status == .fermenting { fridgeButton(b) }
                 JarOutcomeBlock(batch: b)
                 JarActionsBlock(batch: b)
             }
             .page(.jars)
+        }
+        .onAppear {
+            guard Self.scrollToTimeline == batchID || PictureArgs.has("toTimeline") else { return }
+            Self.scrollToTimeline = nil
+            Task { try? await Task.sleep(nanoseconds: 350_000_000); withAnimation { reader.scrollTo("timeline", anchor: .top) } }
+        }
         }
         .backdrop(.jars)
         .photoViewer(viewer.map { store.photoURL($0.name) }, start: $viewing, captions: viewer.map(\.caption))

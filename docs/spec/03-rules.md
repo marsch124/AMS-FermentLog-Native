@@ -133,3 +133,11 @@ Names listed = his remembered names plus those used by jars, not built in, sorte
 - **Duplicate jar**: the copy has no lines, so no line pictures. Deleting a line keeps the picture files (like all removed pictures).
 - **Unchanged**: the jar's own `photos` (Edit jar › Photos and the picture row), recipe and bake pictures, Burped lines, the To do list.
 
+
+## Home Screen quick actions (6.9)
+
+- **Burp set**: the jars with status Fermenting and the burp alarm switched on (the set the burp reminder is scheduled for). Not the device switch: the sound and the reminders follow this device's own Settings, the jar choice does not.
+- **Burp result text**: 0 jars "No jar has its burp alarm on, so nothing was burped."; 1 jar "Burped <name> at HH:mm"; n jars "Burped n jars at HH:mm". The time is the local time of the burp lines.
+- **Taste test pick**: among fermenting jars, the one with the earliest next taste-test time; with no planned test, the newest start. None fermenting: "No jar is fermenting."
+- **Sound**: one random burp from those switched on in Settings › Burp sounds, never the same twice in a row; stored per device, not in iCloud.
+- **Stored data**: nothing new; the burp lines are ordinary "Burped the jar" Timeline lines.

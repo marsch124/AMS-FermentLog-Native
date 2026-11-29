@@ -3,6 +3,9 @@ import SwiftUI
 @main
 struct AMSFermentLogApp: App {
     @StateObject private var store = Store()
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(QuickActionAppDelegate.self) private var quickActions
+    #endif
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
@@ -15,7 +18,7 @@ struct AMSFermentLogApp: App {
         // Alarm hooks sit on the scene, never on the window's view (a Mac trap). `initial: true` = once at launch.
         .onChange(of: phase, initial: true) { _, now in
             Alarms.setUp(store: store)
-            if now == .active { Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute() } }
+            if now == .active { Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
         }
         .onChange(of: store.data) { _, _ in Alarms.reschedule(store: store) }
         .onChange(of: store.device) { _, _ in Alarms.reschedule(store: store) }

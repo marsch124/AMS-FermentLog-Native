@@ -72,7 +72,52 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .openRoute)) { n in
             if let r = n.object as? Route { push(r) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .quickAction)) { n in
+            if let a = n.object as? QuickAction { run(a) }
+        }
         .onAppear(perform: applyLaunchArguments)
+        .onAppear { QuickAction.deliver() }
+    }
+
+    // MARK: Home Screen actions (6.9)
+
+    /// Runs a press on the app icon's menu. Always lands on the Jars (or Bakes) list first, so the page is never buried under another.
+    private func run(_ a: QuickAction) {
+        QuickAction.pending = nil
+        switch a {
+        case .newBake: show(.bakes); push(.bakeNew)
+        case .newJar: show(.jars); push(.jarNew)
+        case .burp: show(.jars); burpAll()
+        case .taste:
+            show(.jars)
+            guard let b = Logic.jarForTasteTest(store.data) else { store.showToast("No jar is fermenting."); return }
+            store.device.timelineKind = .taste
+            JarDetailScreen.scrollToTimeline = b.id
+            push(.jar(b.id))
+        }
+    }
+
+    /// Back to the root of Jars or Bakes (iPhone: the Home tab with that view; iPad: that sidebar part).
+    private func show(_ a: Area) {
+        if wide { area = a; areaPaths[a] = NavigationPath() }
+        else {
+            UserDefaults.standard.set(a == .bakes ? "bakes" : "jars", forKey: "homeView")
+            tab = .home; tabPaths[.home] = NavigationPath()
+        }
+    }
+
+    private func burpAll() {
+        let now = Date()
+        let jars = Logic.jarsToBurp(store.data)
+        guard !jars.isEmpty else { store.showToast(Logic.burpActionText(jars, at: now)); return }
+        for var b in jars { Logic.burped(&b, at: now); store.save(b) }
+        store.saveNow()
+        if let sound = BurpSounds.next() { BurpPlayer.play(sound) }
+        Alarms.reschedule(store: store)
+        store.showToast(Logic.burpActionText(jars, at: now), undo: {
+            for old in jars { store.save(old) }
+            Alarms.reschedule(store: store)
+        })
     }
 
     // MARK: iPhone

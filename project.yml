@@ -12,8 +12,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "6.8"
-    CURRENT_PROJECT_VERSION: "11"
+    MARKETING_VERSION: "6.9"
+    CURRENT_PROJECT_VERSION: "12"
 packages:
   # The shared AMS icon hub (SVG path reader, hand-drawn icons), pinned to one commit so a hub change never arrives by surprise.
   AMSIcons:
@@ -59,6 +59,22 @@ targets:
         LSApplicationCategoryType: public.app-category.lifestyle
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: The camera takes pictures of your jars, bakes and recipes.
+        # 6.9: press and hold the app icon on the iPhone/iPad Home Screen (QuickActions.swift). The Mac ignores these.
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: com.schabbauer.AMSFermentLog.burp
+            UIApplicationShortcutItemTitle: Burp
+            UIApplicationShortcutItemSubtitle: Every jar with the burp alarm on
+            UIApplicationShortcutItemIconFile: qa-burp
+          - UIApplicationShortcutItemType: com.schabbauer.AMSFermentLog.taste
+            UIApplicationShortcutItemTitle: Taste test
+            UIApplicationShortcutItemSubtitle: The jar due next
+            UIApplicationShortcutItemIconFile: qa-taste
+          - UIApplicationShortcutItemType: com.schabbauer.AMSFermentLog.newJar
+            UIApplicationShortcutItemTitle: New jar
+            UIApplicationShortcutItemIconFile: qa-newjar
+          - UIApplicationShortcutItemType: com.schabbauer.AMSFermentLog.newBake
+            UIApplicationShortcutItemTitle: New bake
+            UIApplicationShortcutItemIconFile: qa-newbake
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

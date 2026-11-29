@@ -1,0 +1,12 @@
+FermentLog 6.9 (build 12) - what to test
+
+New: press and hold the FermentLog icon on the Home Screen of an iPhone or iPad. Four actions appear: Burp, Taste test, New jar, New bake. (The Mac has none.)
+
+1. Have two jars fermenting with their burp alarm on. Press and hold the icon, tap Burp. The Jars list opens, a bar says "Burped 2 jars at <time>" with Undo, and a burp sounds. Open one jar: the Timeline has "Burped the jar".
+2. Tap Undo on the bar. Both burp lines are gone.
+3. Switch the burp alarm off on all jars and tap Burp again. A note says "No jar has its burp alarm on, so nothing was burped." and nothing is logged.
+4. Switch one jar's alarm back on and tap Burp. The bar says "Burped <jar name> at <time>".
+5. Tap Taste test. The fermenting jar whose taste test comes first opens, at its Timeline, with "Taste test" already chosen.
+6. Put every jar in the fridge and tap Taste test. The Jars list says "No jar is fermenting."
+7. Tap New jar and New bake. The New jar page and the New bake page open.
+8. Settings › How it works has a part "From the Home Screen"; What's new has 6.9 at the top.

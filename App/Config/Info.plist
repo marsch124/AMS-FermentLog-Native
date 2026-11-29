@@ -40,6 +40,45 @@
 			<string>Any</string>
 		</dict>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>qa-burp</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Every jar with the burp alarm on</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Burp</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.schabbauer.AMSFermentLog.burp</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>qa-taste</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>The jar due next</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Taste test</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.schabbauer.AMSFermentLog.taste</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>qa-newjar</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New jar</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.schabbauer.AMSFermentLog.newJar</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>qa-newbake</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New bake</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.schabbauer.AMSFermentLog.newBake</string>
+		</dict>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

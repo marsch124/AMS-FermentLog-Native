@@ -1,4 +1,4 @@
-# AMS FermentLog — specification, version 6.8, build 11 (26 Nov 2026)
+# AMS FermentLog — specification, version 6.9, build 12 (29 Nov 2026)
 
 This folder describes the app exactly as it is built in 6.0, written from the code. FermentLog 6.0 is a native app for iPhone, iPad and Mac that replaces the web app (last web version 5.25). The numbering simply continues: the native app starts at 6.0.
 
@@ -43,4 +43,5 @@ One file and two folders in iCloud Drive (container Documents, shown in Files as
 
 ## History (latest)
 
+- 6.9 (build 12, 29 Nov 2026): Home Screen quick actions on iPhone and iPad (Burp, Taste test, New jar, New bake); three guide wordings corrected. No stored field changed.
 - 6.8 (build 11, 26 Nov 2026): only words and sample data. The sample people are now "Sam" and "Eva". No rule, screen or stored field changed.

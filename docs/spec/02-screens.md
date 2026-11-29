@@ -109,3 +109,11 @@ Categories: "BURP" with the action "Burped" (id `BURPED`); "TASTE" (no action); 
 
 The same `PhotoViewer` (`Photos.swift`, same identifiers) opened from a Timeline picture or from the head card picture when it came from the Timeline. It receives the names of every Timeline picture of the jar in Timeline order (oldest first) plus one caption for each, and starts at the tapped one. "N of M" counts those pictures only. The caption sits at the bottom of each picture in white on the dark page (`photo-viewer-caption`): "Day N · <weekday> <d MMM> <HH:mm> — <words>" (taste lines: "Taste: <note>"); a picture-only line has no " — <words>"; a line without a time leaves the time out ("Day 1 · Mon 23 Nov"). Swipe, Previous / Next, arrow keys, Done and Escape work as in 6.3. Viewers opened from jar pictures, recipes and bakes have no caption.
 
+
+## Home Screen quick actions (6.9, iPhone and iPad)
+
+Pressing and holding the app icon shows four actions, in this order, each with a small hand-drawn mark: **Burp** (rising bubbles over a jar), **Taste test** (a spoon), **New jar** (a jar with a plus), **New bake** (a loaf). iPhone and iPad yes; the Mac has no Home Screen, so no quick actions there.
+
+- **Burp**: acts on every jar that is fermenting and has its burp alarm on (the same jars the burp reminder rings for). Each gets a Timeline line "Burped the jar" with the time. One burp sound is played, chosen from the sounds that are on in Settings › Burp sounds (the choice is per device; none on a silent iPhone). The app opens on the Jars list and the Undo bar shows "Burped 2 jars at 15:40"; with one jar "Burped Spicy carrot at 15:40" (jar name, or the vegetable when it has no name). Undo takes the burp lines back. The delivered burp reminders for those jars are removed. When no jar qualifies nothing is logged, no sound plays, and the Jars list shows "No jar has its burp alarm on, so nothing was burped."
+- **Taste test**: opens the fermenting jar whose next taste test is due soonest; when none has one planned, the newest fermenting jar. The jar page scrolls to its Timeline with "Taste test" already chosen in the add area. With no fermenting jar, the Jars list shows "No jar is fermenting."
+- **New jar** opens the New jar page; **New bake** opens the New bake page.

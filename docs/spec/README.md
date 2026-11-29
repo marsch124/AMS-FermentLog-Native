@@ -11,6 +11,7 @@ This folder describes the app exactly as it is built in 6.0, written from the co
 | `02-screens.md` | Every screen and sheet: what it shows, every control with its exact words and accessibility identifier |
 | `03-rules.md` | Every rule in `Logic.swift`, `AlarmPlan.swift`, `Alarms.swift`, the web import, with numbers |
 | `04-tests.md` | Every test file, what it proves, the UI-test launch arguments |
+| `05-guide-details.md` | How it works, every detail: the full wording of each guide part, which the in-app picture guide shortens to 3 to 7 lines |
 
 ## What the app is
 

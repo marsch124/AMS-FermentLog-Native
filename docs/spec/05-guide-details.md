@@ -1,0 +1,211 @@
+# How it works: every detail (6.9)
+
+The in-app guide (Settings > How it works) is short on purpose: per part a title, one picture and 3 to 7 one-sentence lines (`App/Sources/GuideContent.swift`). Every detail that the short lines leave out is written here, part by part, exactly as the guide told it up to 6.8. Change a screen or a rule: change it here too.
+
+Order of the parts in the guide: The basics, Your jars, From the Home Screen, Starting a jar, A jar’s page, The burp alarm, Taste-test reminder, Recipes, Bakes and lessons, Insights, Search, iPhone, iPad and Mac together, Bringing your jars over from the web app, Export and backup files, The AI assistant, Who is logging, Your lists, Signs in this app.
+
+## The basics
+
+FermentLog is your private logbook for fermenting jars, baking and recipes. It is an app for iPhone, iPad and Mac, and all three show the same jars (see “iPhone, iPad and Mac together”). It works without internet; iCloud only passes your data between your own devices.
+On the iPhone there are five tabs along the bottom:
+• Home — your jars. A switch at the top, Jars | Bakes, shows your bakes instead. The Search button is at the top right.
+• Recipes — your recipe book.
+• New — three big buttons: New jar, New bake, New recipe.
+• Insights — what makes your best jars and bakes.
+• Settings — alarms, iCloud, safety copies, export, the AI assistant and this guide.
+On the iPad and the Mac the same things stand in a list at the side: Jars, Bakes, Recipes, Insights, Search, Settings. A New button at the top right of the page offers New jar, New bake and New recipe. On the Mac these keys work: ⌘N new jar, ⌥⌘N new bake, ⇧⌘N new recipe, ⌘F search, ⌘, Settings; the Help menu opens this guide and What’s new.
+Every page where you change something has Cancel and Save; on the Mac, Escape is Cancel, and Save is in the full colour of its part (orange for jars, gold-brown for bakes, purple for recipes). The main button of a page is always in full colour. Each part of the app has its own colour: Jars orange, Bakes gold-brown, Recipes purple, Insights teal, Search slate blue, Settings grey-blue.
+Settings › Appearance picks System, Light or Dark for this device only; on the Mac it also decides how the Settings window (⌘,) looks. The version number is at the bottom of Settings.
+
+## Your jars
+
+The Jars list (Home on the iPhone, Jars at the side on iPad and Mac) starts with three small tiles side by side, each with a big number: FERMENTING (the orange tile), IN THE FRIDGE (the pale blue tile) and DONE (the pale green tile). The colours are the colours of the pills on the rows below. The tiles are buttons. Tap one to show only those jars: the tile gets an outline in its own colour and a line under the tiles says “Showing only: In the fridge” with the button Show all. Tap the same tile again, or Show all, and every jar is back. With nothing chosen, a small grey line says “Tap a tile to show only those jars”. If a group has no jars, the list says so (“No jars in the fridge.”). Your choice is not kept: after you close the app, all jars are shown again. Under the tiles is a find box, “Find a jar by name or vegetable”: type a few letters and only the jars whose name or vegetable contains them stay in the list, at once, in all three groups. Big or small letters and accents do not matter (“surkal” finds “Surkål”). The word Clear empties the box. If no jar fits, the list says “No jar matches “xyz”.” The box works together with a tile (In the fridge and “carrot” shows the carrot jars in the fridge). It starts empty every time the list opens. Next to it (under it on a narrow iPhone) a switch, Sort, puts the jars in order: Start date or Name. Your choice is remembered on this device; the iPhone, the iPad and the Mac each keep their own. Then comes the full-colour button Start a jar. On the iPad and the Mac there is also New jar at the top right.
+If any jar is due for a taste test, a tinted box says “2 jars are due for a taste test” and names them.
+Jars are in three groups, each with its count:
+• Fermenting — on the counter. With Sort on Start date: jars due for a taste test come first, the most overdue first; the others follow, newest first.
+• In the fridge — newest first (Start date).
+• Done — a verdict has been recorded; newest first (Start date).
+With Sort on Name, every group is in A to Z order, the way your device’s language sorts (in Swedish Å, Ä and Ö come after Z), and the taste-test order does not apply; the box “jars are due for a taste test” stays on top either way.
+Each row shows the jar’s newest Timeline picture (else its own first picture, else a jar mark), its name (the vegetable when it has no name), a status pill with the day number (“Fermenting · day 3”; the day you started the jar is day 1), the brine percentage and, once rated, its stars. Two small tags can follow: “Taste test due” and “Burp alarm on”. Tap a row to open the jar.
+With no jars yet you see a big jar mark, “No jars yet” and Start a jar.
+
+## From the Home Screen
+
+Press and hold the FermentLog icon on the Home Screen of an iPhone or iPad. Four actions appear. The Mac has none.
+• Burp — logs “Burped the jar” on every fermenting jar with its burp alarm on, and plays a burp.
+• A bar says “Burped 2 jars at 15:40” (or “Burped Spicy carrot at 15:40”) with Undo.
+• No jar with its burp alarm on: nothing is logged, and a note says so.
+• Taste test — opens the fermenting jar that is due soonest, at its Timeline, with “Taste test” chosen.
+• No taste test planned: the newest fermenting jar opens. No fermenting jar: “No jar is fermenting.”
+• New jar and New bake — open the New jar page and the New bake page.
+
+## Starting a jar
+
+Tap Start a jar (or New jar). The vegetable is the only thing you must have; Save stays off until there is one. Carrot and Sticks are chosen to begin with, so change them. The page has these parts, in order:
+• Start — only when you have saved templates or an AI key. “Start from a template” fills in the conditions, spices and equipment of a template; your name, date, photos and notes stay. With an AI key you can also describe the jar in your own words and press Build jar with AI; look it over, then Save.
+• Basics — Name (for example Spicy carrot #1), Vegetable and Form (each a list that ends in “Add your own…”; Form can be None), Start date (today to begin with) and Logged by (only when you added people in Settings; a new jar starts with whoever is logging).
+• Brine and conditions — Salt (g) 25 and Water (ml) 1000 to begin with, Room temperature (°C) 20, Jar size (ml) 1000. A line under the salt and water works out the brine for you: salt ÷ (salt + water). From 2 % to 3 % it reads “Brine 2.4 % ✓ in the 2–3 % sweet spot” in green; outside that it says “typical range is 2–3 %”, which is only a hint, not an error.
+• Spices — tap the ones you use: Garlic, Dill, Mustard seed, Black pepper, Bay leaf, Ginger, Chilli, and your own. “Add your own spice” and Add put a new one in the list for next time.
+• Equipment — Vessel (type your own words), Weight (Glass weight, Ceramic weight, Cabbage leaf, Smaller jar, None) and Lid (Airlock, Burping / self-venting lid, Plain lid, Cloth / open).
+• Reminders — “Remind me to taste every 3 days” (0 to 60; 0 turns the taste-test reminder off for this jar). Under it the switch Burp alarm. It follows the lid until you touch it: the small line under it says “On by itself for a plain lid” or “Off: this lid lets the gas out by itself”. Once you flip it yourself it stays as you set it (“On for this jar” or “Off for this jar”), even if you change the lid later.
+• Photos and notes — Add pictures, Take a picture (iPhone and iPad) and a notes box. Pictures are shrunk to 1600 pixels on the long side.
+At the bottom: Save as a template asks for a name (for example “Classic 2.5% carrots”) and keeps the vegetable, cut, salt, water, temperature, jar size, spices, vessel, weight, lid and taste-test days, so the next jar can start from it. When you change an existing jar, Delete this jar asks first and then shows Undo for 4 seconds.
+After Save, a new jar opens on its own page.
+
+## A jar’s page
+
+At the top right: Edit. Then, from the top:
+• An orange head card: the newest picture of the Timeline in a rounded frame, so it shows how the jar looks now (when the Timeline has no picture, the jar’s own first picture; a drawn jar when there is none; tap the picture to see it large: from the Timeline it opens the photo story at that picture, otherwise the jar’s own pictures), the jar’s name, a big “Day 3” (Day 1 is the day you started the jar, Day 2 the next day, and so on), its state (Fermenting, In the fridge or Done), “started Wed 25 Nov”, and, while a taste test is coming, a slim line that fills from the start day to the next taste test with “Taste test Sat 28 Nov · in 3 days” under it (deep orange once the day has come).
+• Pictures (tap one to see it large on a dark page, with “2 of 3” and Done at the top; on the iPhone and iPad swipe left and right to go through them, on the Mac use Previous and Next or the arrow keys, and Escape closes it; a small grey line under the row says “Tap a picture to see it large”), then six tiles: Vegetable, Form, Brine (green when it is 2–3 %), Room, Lid and Weight, plus Logged by when set; your spices as small tags, and your notes.
+• Burp (only while the jar is fermenting) — all on one row: the full-colour Burped button; beside it “Not burped yet” or “Last burp: today 08:12 · 2 today”; and the switch Burp alarm with its two times (“Rings at 08:00 and 20:00”) beside it (with “ · off for this device in Settings” after the times when this device does not ring). One tap on Burped writes the burp into the Timeline and plays a random burp from the ones switched on in Settings › Burp sounds (none on a silent iPhone); a bar at the bottom says “Burp logged 08:12” with Undo for 4 seconds.
+• To do — from <recipe> (only when the jar was started from a recipe) — the recipe’s steps as round boxes, with “2 of 7 done” above them. Tap a box: it turns green with a tick, the step shows “done 14:05”, and a Did line with the step’s words and that time is written into the Timeline. Tap it again to take both back (if you have changed that Timeline line’s words or time in between, the line stays).
+• Timeline — everything about the jar, oldest first, drawn as a rail. Each day has one heading (“DAY 1 · WED 25 NOV”; Day 1 is the day you started the jar); the time is written once when several lines share it; every line has a dot on a thin vertical line. A filled orange dot is something you did, such as chopping the cabbage or burping the jar. A green ring with the word “Taste” is a taste test. Tap a line to change its day, its time (“Has a time” can be switched off) or its words, then Save or Cancel; “Delete this line” asks first. A line can carry pictures: they show as small squares under its words, and a line with only pictures says “Picture” (What I did) or “Taste” alone. Tap a picture to open the jar’s photo story: every Timeline picture of the jar, oldest first, opened at the one you tapped, with “3 of 8” and Done at the top (swipe left and right on the iPhone and iPad; Previous, Next and the arrow keys on the Mac; Escape closes it) and a caption at the bottom such as “Day 3 · Wed 25 Nov 08:12 — Taste: tangy, still crunchy”. In Change this line a section Pictures shows the line’s pictures (Remove under each), Add pictures and Take a picture (iPhone and iPad); Save works with words or pictures. To add a line, pick What I did or Taste test and set When (now to begin with; change it if it was earlier), write in the box, then pick pictures if you like (Add pictures for up to 6 from Photos, Take a picture on iPhone and iPad; each shows as a small square with Remove under it) and press the full-colour Add. Add works with words, pictures or both; a picture alone is a line too. When you paste several lines in What I did, the pictures go with the last one. Share and the spreadsheet write “(1 picture)” after a line’s words; the pictures themselves are not in them. In What I did every line you type or paste becomes its own step, and list numbers (“1.”, “2)”) and bullets are taken off; “2% salt” stays. In Taste test the whole text is one note, and it moves the next taste-test reminder. With an AI key, Taste test also offers “Add by voice”: write or dictate “day 4, tangy and still crunchy” and it makes the line.
+• Move to the fridge (fermenting jars only) — one tap. Today is written as the fridge day, the status becomes In fridge and the alarms stop. There is no way back from the jar’s page, so tap it when you mean it.
+• Outcome — “No verdict recorded yet” and Record outcome; or the verdict in a green box “Success” or a red box “Didn’t work out”, with Taste, Sourness, Crunch and Overall as stars and the problems as red tags (Mould, Kahm yeast, Mushy / soft, Too salty, Not sour enough, Off smell). Edit outcome changes it. Recording an outcome makes the jar Done.
+• Duplicate (same set-up, a fresh jar called “… (copy)” with no lines, pictures or verdict; it opens at once), Share (a plain-words summary through the system’s share sheet) and Save steps as a recipe (it opens a new recipe filled in from the jar: ingredients, equipment and one step for each Did line, burps left out; nothing is saved until you press Save; the button shows only when there is a Did line besides burps). With an AI key there is also AI tips, with Add to notes or Dismiss.
+
+## The burp alarm
+
+Gas builds up in a closed jar, so some jars need a burp every day. The alarm reminds you twice a day.
+• What rings: at 08:00 and 20:00 (change both in Settings › Burp alarm), for every jar that is fermenting and has its alarm on, you get “Burp: Cabbage jar — Morning burp · day 3. Tap Burped when it is done.”
+• The Burped button is on the notification itself: press and hold it (or pull it down) and tap Burped. “Burped the jar” and the time are written into the jar’s Timeline without opening the app. Tapping the notification itself opens the jar.
+• The burp sound: every Burped plays a burp, both the button on the notification and the Burped button on the jar’s page. It is one of 10 (Classic, Short pop, Chuckle, Long one, Squeaky, Double, Bubbles, Rising, Tiny, Ta-da), all cheerful and bright, picked at random from the ones that are switched on, never the same one twice in a row. On the notification a small note also shows, “Burped: Cabbage jar — Written in the Timeline at 08:12. Burp: Chuckle.”, and goes away by itself after about 8 seconds. If FermentLog is open on the screen, you only hear the burp. You hear nothing when the iPhone is on silent (the switch on the side) or in a Focus that silences FermentLog; for the notification also when notification sounds for FermentLog are off in the system Settings.
+• Burp sounds in Settings: Settings › Burp sounds lists the 10 burps. Play lets you hear one at once (even on silent); the switch puts it in or out of the random mix. All ten are on to begin with. With all off, Burped makes no sound. The choice is kept on each device on its own.
+• Which jars: a jar with a plain lid rings by itself. The other lids (airlock, burping / self-venting, cloth / open) do not, because the gas leaves on its own. Every jar has its own switch Burp alarm, on its page and in its form, to choose differently. The jar list marks the jars that ring with the grey tag “Burp alarm on”.
+• Which devices: Settings › Burp alarm › “Ring on this iPhone” (or iPad, or Mac). It is on from the start on the iPhone and off on iPad and Mac, because the iPhone is the one in your pocket. It is a choice for each device. The two times are the same on every device.
+• When it stays quiet: if you logged a burp with the Burped button (on the page or on a notification) in the 3 hours before a ring, that ring is skipped; a Did line you type yourself does not count. A notification still on your screen goes away when you burp the jar afterwards. The alarm stops for good when the jar goes to the fridge, gets its outcome or is deleted.
+• It plans 7 days ahead and renews its plan each time you open the app or change a jar, so open FermentLog at least once a week.
+• Allowing notifications: the first time something should ring on a device, FermentLog asks by itself; say Allow. Settings › Burp alarm shows the state: a green tick and “Notifications are allowed”; or, if you said no, a red line and Open Settings, which takes you to the system’s settings; and “Allow notifications” if it was never asked. On the iPad and the Mac, switch “Ring on this …” on too.
+
+## Taste-test reminder
+
+Each jar has its own number of days between taste tests, set in the jar form (3 to begin with; 0 turns it off for that jar).
+• The days are counted from your last Taste line, or from the start date when there is none. A Did line (even “Burped the jar”) does not move it; writing a Taste line does.
+• On the day it is due, the device rings at the same time as the morning burp (08:00 unless you changed it): “Taste test: Cabbage jar — Day 3 — time to taste and write a line.” If that time has already passed when FermentLog makes its plan (for example a jar that is days overdue), there is no notification, but the jar still shows “Taste test due” in the list, in the tinted box above the groups and on its page.
+• Only jars that are fermenting get a reminder; one in the fridge or done does not.
+• Settings › Taste-test reminder › “Remind on this iPhone” (or iPad, or Mac) switches it for the device: on from the start on the iPhone, off on iPad and Mac. It uses the same permission as the burp alarm (see above).
+
+## Recipes
+
+The Recipes tab (Recipes at the side on iPad and Mac) is a recipe book for fermenting and baking, the newest changed first. A row shows the picture (or a book mark), the title, a purple category pill, “Hands-on …”, “Total …” and the number of steps. With no recipes yet you get New recipe and “Add the sourdough example”.
+A recipe holds: Title, Category (Sourdough, Vegetable ferment, Drink / kombucha, Dairy, Other), Description, Pictures, Ingredients and Equipment (one per line), Hands-on time, Total time, the Method (each step has a title, a time hint such as “3 min” and what to do; drag a step by its handle to move it (on the Mac, drop it onto another step and it takes that step’s place); Remove takes one away; Add a step adds one) and Storage and keeping. “Delete this recipe” asks first and then offers Undo for 4 seconds.
+On a recipe’s page, a purple head card holds the name, category, description, two tiles (Hands-on and Start to finish) and the buttons in one row, the main one white on the colour. Under it, Ingredients show the amount in its own column at the left (“100 g” · “active sourdough starter”), and on a wide window Ingredients and Equipment sit side by side. Above the Method a time ribbon has one numbered piece per step, as long as the step takes: pale for a wait of 2 hours or more, full colour for a shorter step (it shows only when the steps have times). The steps are numbered circles on a thin line, each with its time in a small tag. The recipe’s pictures can be tapped to see them large, in the same way as on a jar (swipe on the iPhone and iPad; Previous, Next and the arrow keys on the Mac; Done or Escape to close). The buttons:
+• Start a jar from this recipe — on every recipe except Sourdough. It opens the New jar page already filled in: the name is the recipe’s title, the vegetable is found from the title when it names one (otherwise Carrot stays), spices are ticked when the ingredients mention them, the notes say “From recipe: …”, and the recipe’s steps become the jar’s To do list. Nothing is saved until you press Save. Each tick on the To do list is written into the Timeline with the time.
+• Log a bake from this recipe — on every recipe except Vegetable ferment. It opens a new bake linked to the recipe.
+• Duplicate, Share and, with an AI key, Improve with AI (it opens the form with the changes for you to check).
+• Lessons learned about this recipe are listed at the end.
+Save steps as a recipe, on a jar’s page, makes a recipe the other way round.
+
+## Bakes and lessons
+
+Bakes are for sourdough and other baking. On the iPhone choose Bakes in the switch at the top of Home; on the iPad and Mac it is Bakes at the side. The full-colour button is Log a bake. A bake’s row shows a picture or a bread mark, its name, a gold-brown category pill, the date, its recipe, its stars (or “Not rated yet”) and its problems as red tags.
+• A bake has: Name, Category (Sourdough, Bread, Other), Date, Recipe (None or one of yours), Logged by, Photos, Crust, Crumb, Flavour and Overall (tap a star; tap the same star again to clear it), Problems (Dense crumb, Gummy, Flat / didn’t rise, Over-proofed, Under-proofed, Burnt, Pale crust) and Notes. With an AI key you can describe a bake and press Fill this in. Delete this bake asks first.
+• A bake’s page: a gold-brown head card with the name, category, day and recipe; the bake’s pictures can be tapped to see them large, in the same way as on a jar; the ratings (Crust, Crumb, Flavour, Overall) as slim bars with the stars beside the name; problems, notes, who logged it, Duplicate (a copy dated today), Share, a link to its recipe, and “Lessons from this bake” with a box to add one.
+• Bake insights and lessons (a button under the bakes, or Insights › Bakes): the numbers (bakes, rated, average rating); the best bake; a trend chart and averages by recipe and by category (they appear once two bakes are rated); how often each problem came up; and the notebook “Lessons learned and improvements”. A lesson has its words, who noticed it, the recipe it is about, the jar or bake it came from and the day it was written. Remove takes one away and offers Undo for 4 seconds. A lesson is tied to a bake when you add it on that bake’s page; the notebook’s own form has the list “From a jar or bake” to tie a lesson to either.
+
+## Insights
+
+The Insights tab has a switch, Ferments | Bakes.
+Ferments:
+• When your jars hold more than one vegetable, a list picks All vegetables or one vegetable, and everything below follows it.
+• Four number tiles: Jars, Active now (fermenting or in the fridge), Success (with a small ring that shows the share of finished jars that were a success) and Average rating. The Ferments | Bakes switch and the vegetable chooser sit on one row.
+• Recommended recipe: once two finished jars are rated 4 or more, a head card with five tiles, the typical values of those jars (Vegetable, Brine, Room, Days, Lid). Until then it says how to get one.
+• With at least two finished, rated jars: Best jar so far (with “Open this jar”), dot charts of the rating against brine strength, room temperature and days fermented (each dot is one jar; the brine chart shades the usual range, 2–3 %), “Rating over your attempts”, the average rating by vegetable, by form and by lid, and “Problems that came up” (one slim bar per line, with the figure beside the name). With fewer, it says “Not enough yet — finish and rate at least two jars and your charts appear here.”
+Bakes: number tiles and slim bars in the same way; see “Bakes and lessons”.
+Days on read pages are written “Wed 25 Nov” (with the year only when it is not this year).
+
+## Search
+
+On the iPhone: Home › Search at the top right. On iPad and Mac: Search at the side (⌘F on the Mac). Results come as you type, grouped as Jars, Bakes and Recipes, each with its count. Every word you type must be found (in any order; capitals do not matter). The find box on the Jars list is smaller: it looks only at the names and vegetables of jars, while Search looks everywhere.
+FermentLog looks in:
+• Jars — name, vegetable, form, vessel, lid, weight, notes, spices, taste notes, your Did lines and the titles of To do steps.
+• Bakes — name, category, recipe name, notes and problems.
+• Recipes — title, category, description, storage, ingredients, equipment and the title and words of each step.
+It does not look in pictures, in lessons or in the problems of a jar’s outcome.
+
+## iPhone, iPad and Mac together
+
+All your data is one file, fermentlog.json, in iCloud Drive (folder FermentLog, which you can also see in Files), with a Photos folder and a Safety copies folder beside it. Use the same Apple ID and keep iCloud Drive on for FermentLog on every device. Settings › iCloud tells you: “In iCloud — the same jars on your iPhone, iPad and Mac” or “Only on this device — iCloud Drive is off”, the State (Up to date, Uploading…, Downloading…), the time of the last sync, and Sync now. FermentLog also looks for news each time you come back to the app and whenever another device saves.
+• How it joins: each time a device saves, it first reads what is in the file and joins it with its own changes, jar by jar and recipe by recipe. The newest change to each one wins and nothing the other device wrote is lost. If iCloud sets one write aside because two devices wrote at once, FermentLog joins it in and Settings says “1 clash between devices joined together since this app opened. Nothing was lost.”
+• Deleting: what you delete stays hidden for 30 days (so the other devices learn of it), then leaves for good, together with pictures nobody uses any more.
+• What is shared: jars, bakes, recipes, lessons, templates, people, your own vegetables, cuts and spices, and the two alarm times. What stays on each device: Appearance, “Ring on this …” and “Remind on this …”, the view you last chose (Jars or Bakes, Ferments or Bakes, What I did or Taste test) and the AI key.
+• Update this device first: if another device has a newer FermentLog that stores more details, an older device shows a red bar “Update this device first”, and Settings says so too. It saves nothing, makes no safety copies and cannot import or restore until you update it in TestFlight. Nothing is lost meanwhile.
+• Safety copies: the first time anything is saved each day, FermentLog writes “Daily <date>” into the Safety copies folder, checks it by reading it back, and keeps the newest 30. Copies it makes before an import or a restore (“Before import”, “Before restore”) and the ones you make with Make a safety copy now are kept for good. The pictures are copied beside them and never removed. Settings › iCloud › Safety copies lists them, newest first (“4 jars · 2 bakes · 2 recipes”). To go back: Restore this copy, then Restore this copy again to confirm. FermentLog first keeps a copy of how things are now, called “Before restore”; then everything is as it was in the copy, pictures included.
+• If saving fails (iCloud not reachable, device full), a bar says “Could not save. Your changes are not stored yet.” and a red line stays in Settings › iCloud until a save works.
+
+## Bringing your jars over from the web app
+
+Your jars from the old web app come across in three steps, once:
+1. Open the old FermentLog (the web app) on the iPhone.
+2. Settings › Backup & export › Export backup, and save the file to Files.
+3. Come back here: Settings › Bring your jars over from the web app › Choose the backup file, and pick that file.
+FermentLog shows what is inside (“7 jars, 2 bakes, 3 recipes, 4 lessons, 1 template, 12 pictures”) and asks “Bring in this backup?”. Bring them in makes a safety copy “Before import” first and then adds everything. Nothing is deleted and anything already here stays; if the same jar exists on both sides, the newest change wins. Doing it again with the same file adds nothing twice. The pictures come across too. The old backup did not hold your people or your own vegetables, cuts and spices, so FermentLog collects them from the names on your entries and from your jars. The AI key does not come across; enter it again under Settings › AI assistant.
+A backup made by this app (Export › Backup file) is not read here; use “Restore from a backup file” for that.
+
+## Export and backup files
+
+Settings › Export:
+• Spreadsheet (.xlsx) — four tabs, Ferments, Bakes, Recipes and Lessons; the Did lines of a jar are in the last column of Ferments. It opens in Numbers, Excel and Google Sheets.
+• CSV — one file with the same four parts one after the other.
+• Backup file — a .json file with all your jars, bakes, recipes, templates, lessons and settings, but not the pictures (they stay in iCloud and in the safety copies).
+• Restore from a backup file — asks first, makes a safety copy “Before restore” and joins the file with what is here (it does not replace it). Files from the old web app are for “Bring your jars over” instead.
+Files are named fermentlog-<date>. Printing is gone: Share on a jar or a recipe sends a plain-words summary instead.
+
+## The AI assistant
+
+Optional. With your own key from Anthropic (console.anthropic.com: make an account, add a little credit, create a key that starts with sk-ant-) you can describe a jar, a recipe or a bake in your own words and let the fields fill in, ask for tips on a jar, improve a recipe, or add a taste note by writing it down. Paste the key under Settings › AI assistant and press Save; “Key saved on this device” appears with a green tick. Remove deletes it at once. You always look over the result before anything is saved.
+The key is kept in this device’s keychain only. It does not travel through iCloud and is in no backup, so enter it once on each device. Only the words you write are sent to Anthropic, never your jars, pictures or ratings. You pay Anthropic directly, a fraction of a cent for each use. Without a key the AI buttons are not there, and the rest of FermentLog works as ever.
+
+## Who is logging
+
+Settings › Who is logging. Add the names of whoever logs jars, bakes and lessons (the first name you add is chosen at once). Tap a name to log as that person; the pill “Logging” shows who it is now. Jars, bakes and lessons get that name as “Logged by” when you start them, and you can change it on any entry. A new jar, too, starts with that name. Remove asks “Remove <name>?”; their name stays on what they logged. With no people added, the Logged by lists are not shown.
+
+## Your lists
+
+Settings › Your lists (near the end of Settings). The vegetables, cuts and spices you added yourself, and your jar templates, each with a line such as “used in 3 jars”.
+• Rename changes the name in every jar and template that uses it.
+• Remove: a vegetable or a cut can only go when no jar uses it (rename it, or change those jars first); a spice goes and is taken off every jar and template that has it. A template can be removed with Undo for 4 seconds.
+The built-in vegetables, cuts and spices are not listed.
+
+## Signs in this app
+
+Every mark and colour that means something, and what it tells you.
+Pills (round-ended) and tags (small, square-cornered):
+• Orange, blue and green mean the state of a jar, on the pills and on the three tiles at the top of the Jars list: orange = Fermenting, blue = In the fridge, green = Done.
+• Orange pill “Fermenting · day 3” — the jar is on the counter; the number counts the days since it started, and the start day is Day 1.
+• Blue pill “In fridge · day 12” — the jar is in the fridge; the number stops at the day it went in.
+• Green pill “Done” — a verdict has been recorded.
+• Purple pill — a recipe’s category (for example Sourdough). Gold-brown pill — a bake’s category.
+• Grey-blue pill “Logging” — the person whose name goes on new entries.
+• Deep orange tag “Taste test due” — this jar needs a taste test now. The same deep orange is used for the tinted box above the groups. On the jar’s own page the head card says it in white: “Taste test due today” or “Taste test due since Sat 28 Nov”.
+• On a head card (the coloured card at the top of a jar, a recipe, a bake and the recommended recipe) every word, pill and tile is white, because the card itself carries the colour of the part. The pill still says the same thing: Fermenting, In fridge or Done.
+• Grey tag “Burp alarm on” — the burp alarm rings for this jar. Your spices on a jar’s page are grey tags too: a plain fact, nothing to do.
+• Red tag — a problem you noted (Mould, Dense crumb …).
+Boxes and words:
+• Green box “Success” and red box “Didn’t work out” — your verdict on a finished jar.
+• Green brine figure — the brine is between 2 and 3 %. A plain figure is outside that range; it is a hint only.
+• Red words — something is wrong (“Could not save”, “Notifications are switched off”), or it goes away when you tap it (Delete, Remove). A red bar at the top, “Update this device first”, means this device is a version behind.
+• Green “done 14:05” under a To do step — the time you ticked it.
+Marks:
+• Filled orange dot on the Timeline rail — something you did.
+• Green ring with the word “Taste” on the Timeline rail — a taste test.
+• A small picture square under a Timeline line — a picture taken with that line. Tap it to see the jar’s photo story, every Timeline picture of the jar, oldest first.
+• The slim line on a jar’s head card — how far it is from the last taste test (or the start day) to the next taste test; full means the day has come.
+• The green line beside “1 of 3 done” in To do — how many of the steps are ticked.
+• A slim bar under a name with stars (a jar’s Outcome, a bake’s How it turned out, the average ratings in Insights) — how many of the five stars; the stars or the figure stand right beside the name. A red slim bar is a problem: how often it came up, the longest bar being the most frequent one.
+• A number in a full-colour circle — the number of a recipe step, the same number as its piece in the time ribbon.
+• A tile with a coloured outline on the Jars list — the group you chose; only those jars are shown. The line “Showing only: …” and the button Show all say the same, and tapping the tile again brings every jar back.
+• A number tile filled with colour (the first tile of a row: Fermenting in the Jars list, Jars in Insights) — it is filled only because it is the first; it means nothing more (a tile is “chosen” only when it has an outline).
+• The small ring beside Success in Insights — the share of finished jars that were a success.
+• The shaded band in the brine chart — the usual range, 2 to 3 %; the words “shaded = the usual 2–3%” stand beside the chart’s heading.
+• The time ribbon above a recipe’s Method — one piece per step, as long as the step takes: a pale piece is a wait of 2 hours or more, a full-colour piece is a shorter step.
+• ✓ green tick — in order: the brine is in the sweet spot, notifications are allowed, the AI key is saved.
+• Round box with a hand-drawn green tick — a To do step that is done. A grey empty circle is a step still to do.
+• ★ ☆ stars — a rating from 1 to 5; a filled star counts and an empty one does not, in the colour of the part. A dash “—” means no rating or no value. “Not rated yet” is a bake with no stars.
+• Chips — in Spices and in Problems, a chip with a coloured outline is chosen; a grey chip is not. A tile with a coloured outline on the Jars list means the same: chosen.
+• The drag handle at the right of a recipe step (three short lines) — on iPhone, iPad and Mac, hold it and drag to move the step (“Drag a step to move it”). On the Mac you drop the step onto another step and it takes that step’s place; the step you are holding it over turns light purple.
+• The Undo bar — a small bar at the bottom after you remove something or log a burp. It goes by itself after 4 seconds; tap Undo before then to take it back.
+• Hand-drawn marks on the Home Screen actions — rising bubbles over a jar (Burp), a spoon (Taste test), a jar with a plus (New jar), a loaf (New bake).
+• Hand-drawn marks — a jar (Jars), a book (Recipes), a loaf (Bakes), a chart (Insights), a magnifying glass (Search), a gear (Settings), a plus (New). Each stands for the part it opens.
+• Colours of the parts — orange Jars, gold-brown Bakes, purple Recipes, teal Insights, slate blue Search, grey-blue Settings: headings, marks and the main button of that part.
+• A full-colour button — the main thing to do on that page; the softer tinted buttons are the other choices.

@@ -1,38 +1,19 @@
 import SwiftUI
 
-/// "text in a section": lines starting with "• " become bullets; everything else is a paragraph.
-struct GuideText: View {
-    let text: String
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.tight) {
-            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                if line.hasPrefix("• ") {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("•").foregroundStyle(Area.settings.color)
-                        Text(String(line.dropFirst(2))).fixedSize(horizontal: false, vertical: true)
-                    }
-                } else if line.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Color.clear.frame(height: 2)
-                } else {
-                    Text(line).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .font(.body)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
+/// Settings › How it works: one card per part of `GuideContent.sections` (title, picture, short lines).
+/// A tap on a picture opens it bigger: a sheet on iPhone, the whole screen on iPad (a sheet there is only a small
+/// form), a large sheet on the Mac.
 struct GuideScreen: View {
+    @State private var viewing: GuideSection?
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap * 1.5) {
-                ForEach(Guide.howItWorks) { s in
-                    VStack(alignment: .leading, spacing: Theme.tight) {
-                        SectionHeading(s.title, .settings)
-                        GuideText(text: s.text)
-                    }
-                    .accessibilityIdentifier("guide-section-\(s.title)")
+                ForEach(GuideContent.sections) { s in
+                    GuidePartView(section: s) { viewing = $0 }
                 }
             }
             .page()
@@ -40,5 +21,20 @@ struct GuideScreen: View {
         .background(Theme.bg)
         .navigationTitle("How it works")
         .accessibilityIdentifier("guide-screen")
+        #if os(iOS)
+        .sheet(item: sheetItem) { GuideViewerView(section: $0) }
+        .fullScreenCover(item: coverItem) { GuideViewerView(section: $0) }
+        #else
+        .sheet(item: $viewing) { GuideViewerView(section: $0) }
+        #endif
     }
+
+    #if os(iOS)
+    private var sheetItem: Binding<GuideSection?> {
+        Binding(get: { sizeClass == .regular ? nil : viewing }, set: { viewing = $0 })
+    }
+    private var coverItem: Binding<GuideSection?> {
+        Binding(get: { sizeClass == .regular ? viewing : nil }, set: { viewing = $0 })
+    }
+    #endif
 }

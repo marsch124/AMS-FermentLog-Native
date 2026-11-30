@@ -131,6 +131,8 @@ struct JarFormScreen: View {
             }
             .font(.subheadline).accessibilityIdentifier("jar-brine-line")
         }
+        JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams")
+        SaltCalculator(batch: $batch)
         JarNumberField(title: "Room temperature (°C)", value: $batch.roomTempC, id: "jar-room-temp")
         JarNumberField(title: "Jar size (ml)", value: $batch.jarSizeMl, id: "jar-size")
     }

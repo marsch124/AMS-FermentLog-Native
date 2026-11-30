@@ -40,6 +40,21 @@ final class ScreenTests: XCTestCase {
         let app = launch()
         see(app, "jars-stats", "jars-start", "jar-row-b_sample_cabbage")
     }
+    /// 7.0: Live ferments card → I had some sheet; the jar's Safety block → Is this safe? (three answers → a verdict).
+    func testSpectorScreens() {
+        let app = launch()
+        see(app, "live-card", "live-dots")
+        el(app, "live-add").tap()
+        see(app, "serving-sheet", "serving-other")
+        app.buttons["Cancel"].firstMatch.tap()
+        el(app, "jar-row-b_sample_cabbage").tap()
+        see(app, "jar-had-some")
+        let check = el(app, "jar-safety-check")
+        reveal(app, check); check.tap()
+        see(app, "safety-sheet")
+        for id in ["safety-top-film", "safety-smell-sour", "safety-covered-yes"] { el(app, id).tap() }
+        see(app, "safety-verdict", "safety-keep")
+    }
     func testJarPage() {
         let app = openCabbage()
         see(app, "jar-edit", "jar-burped", "jar-plan-progress")

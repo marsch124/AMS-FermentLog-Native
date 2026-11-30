@@ -26,9 +26,12 @@ struct JarDetailScreen: View {
                 hero(b, status)
                 if !b.photos.isEmpty { PhotoStrip(names: .constant(b.photos), editable: false, area: .jars) }
                 facts(b)
+                if status != .done { JarServingButton(batch: b) }
+                if Logic.photoFlip(b).count >= 2 { DayByDayBlock(batch: b) }
                 if status == .fermenting { JarBurpBlock(batch: b) }
                 if !b.plan.isEmpty { JarPlanBlock(batch: b) }
                 JarTimelineBlock(batch: b).id("timeline")
+                if status != .done { JarSafetyBlock(batch: b) }
                 if status == .fermenting { fridgeButton(b) }
                 JarOutcomeBlock(batch: b)
                 JarActionsBlock(batch: b)
@@ -124,12 +127,15 @@ struct JarDetailScreen: View {
     /// The facts as small tiles (only those that are filled in), then the spices and the notes.
     @ViewBuilder private func facts(_ b: Batch) -> some View {
         let brine = Logic.computeBrinePercent(salt: b.saltGrams, water: b.waterMl)
-        let count = [!b.vegetable.isEmpty, !b.form.isEmpty, brine != nil, b.roomTempC != nil, !b.lidType.isEmpty, !b.weightType.isEmpty, !b.loggedBy.isEmpty].filter { $0 }.count
+        let dry = brine == nil ? Logic.saltPercentOfVeg(salt: b.saltGrams, veg: b.vegGrams) : nil
+        let count = [!b.vegetable.isEmpty, !b.form.isEmpty, brine != nil, dry != nil, b.vegGrams != nil, b.roomTempC != nil, !b.lidType.isEmpty, !b.weightType.isEmpty, !b.loggedBy.isEmpty].filter { $0 }.count
         // Seven tiles stand 4 + 3 on a wide page, so none is left alone on a third row; an iPhone keeps three across.
         TileGrid(columns: count > 6 ? 4 : 3, compact: 3) {
             if !b.vegetable.isEmpty { Tile(label: "Vegetable", value: b.vegetable) }
             if !b.form.isEmpty { Tile(label: "Form", value: b.form) }
             if brine != nil { Tile(label: "Brine", value: JarStyle.brineText(b), valueColor: Logic.isBrineInRange(brine) ? Theme.ok : nil) }
+            if let d = dry { Tile(label: "Salt", value: String(format: "%.1f%% of veg", d), valueColor: Logic.isBrineInRange(d) ? Theme.ok : nil) }
+            if let v = b.vegGrams { Tile(label: "Vegetables", value: String(format: "%g g", v)) }
             if let t = b.roomTempC { Tile(label: "Room", value: String(format: "%g °C", t)) }
             if !b.lidType.isEmpty { Tile(label: "Lid", value: b.lidType) }
             if !b.weightType.isEmpty { Tile(label: "Weight", value: b.weightType) }

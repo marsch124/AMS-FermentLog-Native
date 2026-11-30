@@ -339,7 +339,7 @@ final class Store: ObservableObject {
         let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
         func keep<T: Record>(_ list: inout [T]) { list.removeAll { ($0.deletedAt ?? .distantFuture) < cutoff } }
         let before = data
-        keep(&data.batches); keep(&data.presets); keep(&data.recipes); keep(&data.bakes); keep(&data.lessons)
+        keep(&data.batches); keep(&data.presets); keep(&data.recipes); keep(&data.bakes); keep(&data.lessons); keep(&data.servings)
         guard data != before else { return }
         let still = Store.photoFiles(in: data)
         for name in Store.photoFiles(in: before).subtracting(still) {
@@ -406,6 +406,9 @@ final class Store: ObservableObject {
     func save(_ k: Bake) { upsert(k, in: \.bakes) }
     func save(_ l: Lesson) { upsert(l, in: \.lessons) }
     func save(_ p: Preset) { upsert(p, in: \.presets) }
+    func save(_ s: Serving) { upsert(s, in: \.servings) }
+    func remove(serving id: String) { tombstone(id, in: \.servings) }
+    func restore(serving id: String) { untombstone(id, in: \.servings) }
 
     func remove(batch id: String) { tombstone(id, in: \.batches) }
     func remove(recipe id: String) { tombstone(id, in: \.recipes) }

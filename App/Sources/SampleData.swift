@@ -22,7 +22,7 @@ extension AppData {
         var cabbage = Batch()
         cabbage.id = "b_sample_cabbage"
         cabbage.name = "Cabbage jar"; cabbage.vegetable = "Cabbage"; cabbage.form = "Chopped"
-        cabbage.startDate = day(2); cabbage.saltGrams = 20; cabbage.waterMl = 0; cabbage.roomTempC = 19; cabbage.jarSizeMl = 1500
+        cabbage.startDate = day(2); cabbage.saltGrams = 20; cabbage.waterMl = 0; cabbage.vegGrams = 1000; cabbage.roomTempC = 19; cabbage.jarSizeMl = 1500
         cabbage.additions = ["Caraway seeds", "Juniper berries"]
         cabbage.vesselType = "Glass jar"; cabbage.weightType = "Glass weight"; cabbage.lidType = "Plain lid"
         cabbage.recipeID = "r_sample_sauerkraut"; cabbage.recipeTitle = "Sauerkraut"
@@ -38,7 +38,7 @@ extension AppData {
             Step(date: day(0), time: "08:00", text: "Burped the jar", kind: "burp"),
             Step(date: day(0), time: "08:10", text: "Bubbles rising, smells fresh and sour"),
         ]
-        cabbage.checkIns = [CheckIn(date: day(0), time: "08:15", tasteNote: "Still crunchy, a little salty, not sour yet")]
+        cabbage.checkIns = [CheckIn(date: day(0), time: "08:15", tasteNote: "Still crunchy, a little salty, not sour yet", ph: 4.9)]
         var p1 = PlanStep(title: "Burp the jar", detail: "Open the lid for a second, then close it again.", time: "daily")
         p1.doneAt = ago(1)
         cabbage.plan = [p1,
@@ -60,7 +60,7 @@ extension AppData {
             Step(date: day(6), time: "08:00", text: "Bubbles stopped, smells sweet and tangy"),
             Step(date: day(2), time: "17:00", text: "Moved to the fridge"),
         ]
-        carrots.checkIns = [CheckIn(date: day(6), time: "08:10", tasteNote: "Crisp and lightly sour")]
+        carrots.checkIns = [CheckIn(date: day(6), time: "08:10", tasteNote: "Crisp and lightly sour", ph: 3.8)]
         carrots.createdAt = ago(9); carrots.modifiedAt = ago(2)
 
         // 3. A finished jar with its outcome.
@@ -208,6 +208,13 @@ extension AppData {
         preset.vesselType = "Glass jar"; preset.weightType = "Glass weight"; preset.lidType = "Plain lid"; preset.remindEveryDays = 3
         preset.modifiedAt = ago(15)
         out.presets = [preset]
+
+        // 7.0: live ferments eaten — the last days, a few kinds (invented).
+        func had(_ food: String, _ days: Int, _ hour: Int, jar: String = "") -> Serving {
+            var x = Logic.serving(food: food, batchID: jar, at: ago(days, hour: hour), loggedBy: "Sam"); x.id = "s_sample_\(food.prefix(4))_\(days)"; return x
+        }
+        out.servings = [had("Carrot sticks", 0, 8, jar: "b_sample_carrots"), had("Kefir", 1, 7), had("Carrot sticks", 2, 12, jar: "b_sample_carrots"),
+                        had("Miso", 3, 19), had("kefir", 3, 7)]
 
         out.savedAt = now
         return out

@@ -21,6 +21,8 @@ struct TimelineEntry: Equatable, Identifiable {
     var isBurp: Bool
     /// Picture file names taken with this line (6.7).
     var photos: [String] = []
+    /// The acid reading of a taste test (7.0); nil = none.
+    var ph: Double? = nil
 }
 
 /// One picture of a jar's photo story (6.7): the file, the line it belongs to, and the words under it in the large view.
@@ -297,7 +299,7 @@ enum Logic {
     static func timelineEntries(_ b: Batch) -> [TimelineEntry] {
         var out: [TimelineEntry] = []
         for s in b.steps { out.append(TimelineEntry(kind: .did, id: s.id, date: s.date, time: s.time, text: s.text, isBurp: s.kind == "burp", photos: s.photos)) }
-        for c in b.checkIns { out.append(TimelineEntry(kind: .taste, id: c.id, date: c.date, time: c.time, text: c.tasteNote, isBurp: false, photos: c.photos)) }
+        for c in b.checkIns { out.append(TimelineEntry(kind: .taste, id: c.id, date: c.date, time: c.time, text: c.tasteNote, isBurp: false, photos: c.photos, ph: c.ph)) }
         func key(_ e: TimelineEntry) -> String { "\(e.date) \(e.time.isEmpty ? "99:99" : e.time)" }
         return out.enumerated().sorted { l, r in
             let a = key(l.element), c = key(r.element)
@@ -325,7 +327,7 @@ enum Logic {
     /// The jar with a new Timeline line, or nil when there is nothing to add (no words and no pictures).
     /// "What I did": one step per line of words (as before); the pictures go with the LAST new step; pictures alone make one step
     /// without words. "Taste test": the words on one line; pictures alone make a taste test without words.
-    static func addingLine(to b: Batch, kind: TimelineKind, text: String, photos: [String], date: String, time: String) -> Batch? {
+    static func addingLine(to b: Batch, kind: TimelineKind, text: String, photos: [String], date: String, time: String, ph: Double? = nil) -> Batch? {
         var n = b
         if kind == .did {
             var added = stepsFromText(text, date: date, time: time)
@@ -338,8 +340,8 @@ enum Logic {
             n.steps += added
         } else {
             let note = text.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !note.isEmpty || !photos.isEmpty else { return nil }
-            n.checkIns.append(CheckIn(date: date, time: time, tasteNote: note, photos: photos))
+            guard !note.isEmpty || !photos.isEmpty || ph != nil else { return nil }
+            n.checkIns.append(CheckIn(date: date, time: time, tasteNote: note, photos: photos, ph: ph))
         }
         return n
     }

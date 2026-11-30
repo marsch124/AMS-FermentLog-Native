@@ -61,6 +61,7 @@ struct JarsScreen: View {
         let fridge = Logic.sortJars(found.filter { Logic.batchStatus($0) == .fridge }, by: sort.fridgeAndDone)
         let done = Logic.sortJars(found.filter { Logic.batchStatus($0) == .done }, by: sort.fridgeAndDone)
         let due = Logic.dueBatches(all)
+        LiveFermentsCard()
 
         // Three tiles in the colours of the jar states (the same as the pills): Fermenting filled orange, In the fridge blue, Done green.
         // Each is a button: tap one and only those jars stay; a coloured outline marks the chosen one (like a chosen chip).

@@ -209,3 +209,8 @@ Marks:
 • Hand-drawn marks — a jar (Jars), a book (Recipes), a loaf (Bakes), a chart (Insights), a magnifying glass (Search), a gear (Settings), a plus (New). Each stands for the part it opens.
 • Colours of the parts — orange Jars, gold-brown Bakes, purple Recipes, teal Insights, slate blue Search, grey-blue Settings: headings, marks and the main button of that part.
 • A full-colour button — the main thing to do on that page; the softer tinted buttons are the other choices.
+
+## 7.0 — the gut-health parts (Live ferments this week, I had some, Salt calculator, Day by day, Is this jar safe?, the questions)
+The short guide lines for these six parts are in `GuideContent.swift`; every detail (numbers, colours, rules) is in 02-screens.md and 03-rules.md under 7.0.
+Pictures: `tools/guide-pictures.py` raw names `saltcalc`, `jarsafety`, `safecheck`, `flip`, `serving` (+ `jars` for Live ferments), cut names `live`, `serving`, `salt`, `jarsafety`, `safecheck`, `flip`.
+"Your jars" moved its circles down 140 points (the Live ferments card now sits on top) and got circle 7; "A jar’s page" moved circles 3–5 down about 100 points and got circle 6 (I had some of this jar).

@@ -50,18 +50,21 @@ struct ChipPicker: View {
     @Binding var selection: [String]
     var area: Area = .jars
     var id = "chip"
+    /// A colour of its own instead of the part's (7.0: indigo for live ferments).
+    var color: Color?
     var body: some View {
-        FlowLayout(spacing: 6) {
+        let c = color ?? area.color
+        return FlowLayout(spacing: 6) {
             ForEach(options, id: \.self) { o in
                 let on = selection.contains(o)
                 Button {
                     if on { selection.removeAll { $0 == o } } else { selection.append(o) }
                 } label: {
                     Text(o).font(.subheadline)
-                        .foregroundStyle(on ? area.color : Theme.ink)
+                        .foregroundStyle(on ? c : Theme.ink)
                         .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(on ? area.color.opacity(0.16) : Theme.surface2, in: Capsule())
-                        .overlay(Capsule().stroke(on ? area.color : .clear, lineWidth: 1.5))
+                        .background(on ? c.opacity(0.16) : Theme.surface2, in: Capsule())
+                        .overlay(Capsule().stroke(on ? c : .clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

@@ -14,9 +14,11 @@ struct JarTimelineBlock: View {
     @State private var pending: [String] = []
     /// The photo story opened large at this picture (6.7).
     @State private var viewing: Int?
+    /// 7.0: the acid reading for a taste test (optional).
+    @State private var ph: Double?
 
     private var kind: TimelineKind { store.device.timelineKind }
-    private var canAdd: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !pending.isEmpty }
+    private var canAdd: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !pending.isEmpty || (kind == .taste && ph != nil) }
 
     var body: some View {
         let entries = Logic.timelineEntries(batch)
@@ -45,6 +47,12 @@ struct JarTimelineBlock: View {
                       text: $text, axis: .vertical).lineLimit(1...8)
                 .fieldBox()
                 .accessibilityIdentifier("jar-timeline-text")
+            if kind == .taste {
+                HStack(spacing: 6) {
+                    JarNumberField(title: "pH", value: $ph, id: "jar-timeline-ph")
+                    Text("optional, from a pH strip or meter").font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
             PhotoStrip(names: $pending, editable: true, area: .jars, accessory: AnyView(addButton))
             Text(kind == .did
                  ? "One step per line — list numbers are removed. Pictures go with the last line; a picture alone is fine too."
@@ -136,7 +144,9 @@ struct JarTimelineBlock: View {
                 .overlay { dot(e.kind) }
             Group {
                 if e.kind == .taste {
-                    Text("Taste  ").fontWeight(.bold).foregroundColor(Theme.ok) + Text(e.text).foregroundColor(Theme.ink)
+                    Text("Taste  ").fontWeight(.bold).foregroundColor(Theme.ok)
+                        + Text(e.ph.map { Logic.phText($0) + (e.text.isEmpty ? "" : " \u{00b7} ") } ?? "").fontWeight(.bold).foregroundColor(e.ph.map { Logic.isAcidSafe($0) ? Theme.ok : Theme.caution } ?? Theme.ink)
+                        + Text(e.text).foregroundColor(Theme.ink)
                 } else if e.text.isEmpty {
                     Text("Picture").foregroundColor(Theme.muted)     // a line that is only pictures
                 } else {
@@ -176,10 +186,10 @@ struct JarTimelineBlock: View {
     }
 
     private func add() {
-        guard let n = Logic.addingLine(to: batch, kind: kind, text: text, photos: pending, date: Logic.isoDay(when), time: Logic.clock(when)) else { return }
+        guard let n = Logic.addingLine(to: batch, kind: kind, text: text, photos: pending, date: Logic.isoDay(when), time: Logic.clock(when), ph: kind == .taste ? ph : nil) else { return }
         store.save(n)
         Alarms.reschedule(store: store)
-        text = ""; pending = []; when = Date()
+        text = ""; pending = []; ph = nil; when = Date()
     }
 
     private func addByVoice() {

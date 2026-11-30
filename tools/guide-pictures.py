@@ -40,12 +40,18 @@ RAW = {
     "settings6":  "-part:settings -scrollDown:3400",
     "lists":     "-part:settings -open:manageLists",
     "safety":    "-part:settings -open:safetyCopies",
+    # 7.0
+    "saltcalc":  "-part:jars -open:jarNew -scrollDown:700",
+    "jarsafety": f"-lineSamplePhotos -part:jars -open:jar:{CAB} -scrollDown:2400",
+    "safecheck": f"-part:jars -open:jar:{CAB} -sheetSafety",
+    "flip":      f"-lineSamplePhotos -part:jars -open:jar:{CAB} -scrollDown:330",
+    "serving":   "-part:jars -sheetServing",
 }
 
 # name: (raw name, cut-out in points of the whole screen: left, top, right, bottom). A phone screen is 393 x 852 points.
 CUTS = {
     "basics":      ("jars", (0, 50, 393, 852)),
-    "jars":        ("jars", (0, 115, 393, 660)),
+    "jars":        ("jars", (0, 115, 393, 800)),
     "newjar":      ("newjar", (0, 50, 393, 770)),
     "jarpage":     ("jar", (0, 60, 393, 770)),
     "burp":        ("settings", (0, 535, 393, 770)),
@@ -60,6 +66,13 @@ CUTS = {
     "ai":          ("settings5", (0, 285, 393, 670)),
     "people":      ("settings", (0, 165, 393, 520)),
     "lists":       ("lists", (0, 110, 393, 770)),
+    # 7.0
+    "live":        ("jars", (0, 205, 393, 328)),
+    "serving":     ("serving", (0, 90, 393, 565)),
+    "salt":        ("saltcalc", (0, 145, 393, 330)),
+    "jarsafety":   ("jarsafety", (0, 380, 393, 530)),
+    "safecheck":   ("safecheck", (0, 130, 393, 735)),
+    "flip":        ("flip", (0, 150, 393, 515)),
 }
 
 

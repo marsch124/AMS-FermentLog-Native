@@ -86,6 +86,10 @@ enum Theme {
     static let surface2 = Color(day: 0xF4EDE3, night: 0x2E2822)
     static let ink = Color(day: 0x2C2620, night: 0xF0E9DF)
     static let muted = Color(day: 0x8A7F72, night: 0xA89B8C)
+    /// 7.0: live ferments eaten — only for that (the week's dots, "I had some").
+    static let live = Color(day: 0x4B5BD6, night: 0x8D9BFF)
+    /// 7.0: be careful / skim it — only for that (Kahm yeast, not acid enough yet).
+    static let caution = Color(day: 0xB7791F, night: 0xE3A84A)
     static let line = Color(day: 0xECE3D6, night: 0x38302A)
     /// Compact: the one spacing the app uses between things in a column / inside a row.
     static let gap: CGFloat = 8
@@ -113,14 +117,17 @@ struct PrimaryButtonStyle: ButtonStyle {
 /// The second button: the area's colour as words on a soft tint.
 struct QuietButtonStyle: ButtonStyle {
     var area: Area = .jars
+    /// A colour of its own instead of the part's (7.0: indigo for live ferments).
+    var color: Color?
     @Environment(\.onHero) private var onHero
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let c = color ?? area.color
+        return configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(onHero ? Color.white : area.color)
+            .foregroundStyle(onHero ? Color.white : c)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .frame(minHeight: 32)
-            .background(onHero ? Color.white.opacity(0.2) : area.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(onHero ? Color.white.opacity(0.2) : c.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

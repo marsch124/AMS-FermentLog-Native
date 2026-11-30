@@ -82,3 +82,7 @@ These two files are being rewritten alongside the 6.0 texts; the list above is w
 ## Changed in 6.8
 
 No new tests. The sample and test data use the invented names "Sam" and "Eva" instead of real names; the tests keep their meaning.
+
+## Added in 7.0 (gut-health picks)
+
+`Tests/SpectorTests.swift` (data tests for the rules in `LogicSpector.swift`: the week of live ferments, the choices of "I had some", the salt calculator, the acid reading, the safety verdict, the day-by-day list, format 3). Written separately; the list of its tests is kept in that file.

@@ -11,9 +11,10 @@ struct JarLineEditor: View {
     @State private var hasTime = true
     @State private var words = ""
     @State private var photos: [String] = []
+    @State private var ph: Double?
     @State private var askDelete = false
     /// A line needs words or at least one picture (6.7).
-    private var canSave: Bool { !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !photos.isEmpty }
+    private var canSave: Bool { !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !photos.isEmpty || (entry.kind == .taste && ph != nil) }
 
     var body: some View {
         NavigationStack {
@@ -24,6 +25,7 @@ struct JarLineEditor: View {
                     Toggle("Has a time", isOn: $hasTime).accessibilityIdentifier("jar-line-has-time")
                     if hasTime { DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute).accessibilityIdentifier("jar-line-time") }
                     TextField("Words", text: $words, axis: .vertical).lineLimit(2...8).accessibilityIdentifier("jar-line-text")
+                    if entry.kind == .taste { JarNumberField(title: "pH", value: $ph, id: "jar-line-ph") }
                 }
                 Section {
                     PhotoStrip(names: $photos, editable: true, area: .jars)
@@ -52,6 +54,7 @@ struct JarLineEditor: View {
             if let t = Logic.date(fromDay: entry.date, time: entry.time), !entry.time.isEmpty { time = t } else { hasTime = entry.time.isEmpty ? false : true }
             words = entry.text
             photos = entry.photos
+            ph = entry.ph
         }
     }
 
@@ -59,11 +62,11 @@ struct JarLineEditor: View {
         var n = batch
         let d = Logic.isoDay(day), t = hasTime ? Logic.clock(time) : ""
         let w = words.replacingOccurrences(of: "\\s*\\n\\s*", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !w.isEmpty || !photos.isEmpty else { return }
+        guard !w.isEmpty || !photos.isEmpty || (entry.kind == .taste && ph != nil) else { return }
         if entry.kind == .did, let i = n.steps.firstIndex(where: { $0.id == entry.id }) {
             n.steps[i].date = d; n.steps[i].time = t; n.steps[i].text = w; n.steps[i].photos = photos
         } else if let i = n.checkIns.firstIndex(where: { $0.id == entry.id }) {
-            n.checkIns[i].date = d; n.checkIns[i].time = t; n.checkIns[i].tasteNote = w; n.checkIns[i].photos = photos
+            n.checkIns[i].date = d; n.checkIns[i].time = t; n.checkIns[i].tasteNote = w; n.checkIns[i].photos = photos; n.checkIns[i].ph = ph
         }
         store.save(n)
         Alarms.reschedule(store: store)

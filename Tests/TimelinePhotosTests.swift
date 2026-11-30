@@ -55,7 +55,7 @@ final class TimelinePhotosTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder.app.decode(Step.self, from: old).photos, [])
         let oldTaste = #"{"id":"c1","date":"2026-11-23","tasteNote":"salty"}"#.data(using: .utf8)!
         XCTAssertEqual(try JSONDecoder.app.decode(CheckIn.self, from: oldTaste).photos, [])
-        XCTAssertEqual(AppData.currentFormat, 2)
+        XCTAssertGreaterThanOrEqual(AppData.currentFormat, 2)   // 7.0 raised it to 3
     }
 
     func testLineWordsInText() {

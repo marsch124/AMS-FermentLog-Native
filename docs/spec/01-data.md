@@ -22,16 +22,20 @@ Every type decodes tolerantly: a missing key takes its default, an unknown key i
 
 ### AppData (the file)
 
-`batches` [Batch], `presets` [Preset], `recipes` [Recipe], `bakes` [Bake], `lessons` [Lesson], `settings` AppSettings, `savedAt` Date, `format` Int (6.0 = 1; 6.7 = 2).
+`batches` [Batch], `presets` [Preset], `recipes` [Recipe], `bakes` [Bake], `lessons` [Lesson], `servings` [Serving] (7.0), `settings` AppSettings, `savedAt` Date, `format` Int (6.0 = 1; 6.7 = 2; 7.0 = 3).
 
 ### Batch (a jar)
 
-`id` ("b_<ms>_<6 hex>" for new ones; web ids kept on import), `name`, `vegetable` (default "Carrot"), `form` ("Sticks"), `startDate` day, `saltGrams` (25), `waterMl` (1000), `roomTempC` (20), `jarSizeMl` (1000) — all four optional numbers, `additions` [String] (the spices), `vesselType` ("Glass jar"), `weightType` ("Glass weight"), `lidType` ("Burping / self-venting lid"), `remindEveryDays` (3; 0 = taste reminder off), `checkIns` [CheckIn], `steps` [Step], `plan` [PlanStep], `recipeID`, `recipeTitle`, `movedToFridgeDate` day or "", `outcome` Outcome?, `photos` [file names], `notes`, `loggedBy`, `burpAlarm` Bool? (nil = follow the lid; true/false = the owner's own choice for this jar), `createdAt`, `modifiedAt`, `deletedAt`. Computed: `title` = name, else vegetable.
+`id` ("b_<ms>_<6 hex>" for new ones; web ids kept on import), `name`, `vegetable` (default "Carrot"), `form` ("Sticks"), `startDate` day, `saltGrams` (25), `waterMl` (1000), `roomTempC` (20), `jarSizeMl` (1000) — all four optional numbers, `vegGrams` (7.0, optional number: the weight of the vegetables in grams; none by default), `additions` [String] (the spices), `vesselType` ("Glass jar"), `weightType` ("Glass weight"), `lidType` ("Burping / self-venting lid"), `remindEveryDays` (3; 0 = taste reminder off), `checkIns` [CheckIn], `steps` [Step], `plan` [PlanStep], `recipeID`, `recipeTitle`, `movedToFridgeDate` day or "", `outcome` Outcome?, `photos` [file names], `notes`, `loggedBy`, `burpAlarm` Bool? (nil = follow the lid; true/false = the owner's own choice for this jar), `createdAt`, `modifiedAt`, `deletedAt`. Computed: `title` = name, else vegetable.
 
 - **Step** (a "Did" line): `id` (uuid), `date`, `time` ("" = no time), `text`, `kind` ("burp" when written by the Burped button or the notification button; "" otherwise), `photos` [file names] (6.7; picture files taken with this line; missing = none).
-- **CheckIn** (a "Taste" line): `id`, `date`, `time`, `tasteNote`, `photos` [file names] (6.7; as on Step).
+- **CheckIn** (a "Taste" line): `id`, `date`, `time`, `tasteNote`, `photos` [file names] (6.7; as on Step), `ph` Double? (7.0; the acid reading taken with this taste test, e.g. 4.1; none = not taken; a file without it reads as none).
 - **PlanStep** (a To-do step from a recipe): `id`, `title`, `detail`, `time` (the recipe's hint, e.g. "3 min"), `doneAt` Date? (nil = still to do).
 - **Outcome**: `recorded`, `success`, `taste`, `sourness`, `crunch`, `overall` (Int? 1–5), `problems` [String], `recordedAt`.
+
+### Serving (7.0, "I had some")
+
+`id` ("s_<ms>_<6 hex>"), `date` day "yyyy-MM-dd", `time` "HH:mm", `food` (the jar's name or a food such as "Kefir"), `batchID` (the jar it came from; "" for anything else), `loggedBy`, `createdAt`, `modifiedAt`, `deletedAt`. A record like the others: it merges by `id` (newer `modifiedAt` wins), Remove sets `deletedAt` (tombstone), and records removed more than 30 days ago are dropped for good at `load()`. `AppData.servings` holds them all; `liveServings` leaves out the removed. Missing keys take defaults (an older file has no servings).
 
 ### Preset (a jar template)
 
@@ -55,7 +59,7 @@ Every type decodes tolerantly: a missing key takes its default, an unknown key i
 
 ## Merge rule
 
-`mergeRecords(a, b)`: records are matched by `id`; a record only one side has is kept; if both have it, the one with the strictly newer `modifiedAt` wins (a tie keeps the one from `a`). `AppData.merged(a, b)` applies this to batches, presets, recipes, bakes and lessons; settings are one record: the side with the newer `settings.modifiedAt` wins whole (fields are not joined); `savedAt` = the later; `format` = the higher.
+`mergeRecords(a, b)`: records are matched by `id`; a record only one side has is kept; if both have it, the one with the strictly newer `modifiedAt` wins (a tie keeps the one from `a`). `AppData.merged(a, b)` applies this to batches, presets, recipes, bakes, lessons and (7.0) servings; settings are one record: the side with the newer `settings.modifiedAt` wins whole (fields are not joined); `savedAt` = the later; `format` = the higher.
 
 Every `Store` change goes through `upsert` (sets `modifiedAt` = now) or `tombstone`. `scheduleSave()` waits 400 ms (so typing does not write on every letter), then `saveNow()`.
 
@@ -73,7 +77,7 @@ Removing a record sets `deletedAt` and `modifiedAt` = now and keeps the record; 
 
 ## The format number
 
-`AppData.currentFormat` = 2 (1 = the first native format, 6.0 to 6.6; 2 since 6.7, because Step and CheckIn gained `photos`). A device still on 6.6 sees format 2 as newer and shows "Update this device first"; files of format 1 read in fine (lines without pictures). Rule: raise it by one in every version that adds a stored field to anything in `AppData`. A device with `data.format > currentFormat` (`Store.needsUpdate`) shows the red bar "Update this device first" and the same words in Settings › iCloud, never writes the file, writes no safety copies (`writeCopy` returns false), and has Restore, Import, "Make a safety copy now", the people list and "Your lists" switched off. A web backup is not subject to this; an own backup file with a higher format is refused with "A newer FermentLog made this backup. Update this device first."
+`AppData.currentFormat` = 3 (1 = the first native format, 6.0 to 6.6; 2 since 6.7, because Step and CheckIn gained `photos`; 3 since 7.0, because of `AppData.servings`, `CheckIn.ph` and `Batch.vegGrams`). A device still on 6.9 (format 2) sees format 3 as newer and shows "Update this device first" (so the iPhone, iPad and Mac all need 7.0); a device still on 6.6 sees format 2 as newer and shows "Update this device first"; files of format 1 read in fine (lines without pictures). Rule: raise it by one in every version that adds a stored field to anything in `AppData`. A device with `data.format > currentFormat` (`Store.needsUpdate`) shows the red bar "Update this device first" and the same words in Settings › iCloud, never writes the file, writes no safety copies (`writeCopy` returns false), and has Restore, Import, "Make a safety copy now", the people list and "Your lists" switched off. A web backup is not subject to this; an own backup file with a higher format is refused with "A newer FermentLog made this backup. Update this device first."
 
 ## Safety copies
 

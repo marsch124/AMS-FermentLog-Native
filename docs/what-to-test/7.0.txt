@@ -1,0 +1,14 @@
+FermentLog 7.0 (build 13) - what to test
+
+New: four helpers for a healthier gut. Update the iPhone, the iPad AND the Mac: a device still on 6.9 will say "Update this device first".
+
+1. Live ferments. Jars list: a card "Live ferments this week" above the three tiles, seven day dots Monday to Sunday, "0 of 7 days · 0 kinds". Tap "I had some", pick one of your jars (or Kefir), Save. Today's dot fills (indigo) and the words become "1 of 7 days · 1 kind". The sheet lists the serving; Remove takes it away again.
+2. Pick a second kind, set "When" to yesterday: "2 of 7 days · 2 kinds".
+3. Open a fermenting jar: tap "I had some of this jar". "Logged" shows for a moment and the card counts it.
+4. Salt calculator. New jar > Brine and conditions. Water 1000 ml, In brine, chip 2 %: "Salt: 20.4 g". Tap "Use 20.4 g": Salt (g) fills in and the brine line says 2.0 %.
+5. Switch to Dry-salted, Vegetables (g) 1000, 2 %: "Salt: 20 g". Save a jar with no water: its page shows "Vegetables 1000 g" and "Salt 2.0 % of veg".
+6. Taste test with a pH. On a jar's page add a Taste test with pH 4.1: the Timeline shows "Taste" and a bold "pH 4.1". The Safety block says "pH 4.1 · acid enough (4.6 or lower)" in green. Change the pH to 5.0: amber "not acid enough yet".
+7. Is this safe? Press it. Fuzzy spots = red "Mould: throw it out". Flat white film + sour = amber "Kahm yeast: skim it off". Clear + sour + vegetables under = green "All is well". Press "Write it in the Timeline": a line "Safety check: ..." appears.
+8. Day by day. On a jar with 2 or more Timeline pictures: a big picture and a slider. Drag it: the "Day N" text and the caption change. Tap the picture: the photo story opens.
+9. Check day and night, and iPhone, iPad and Mac. Servings should show on the other devices after iCloud syncs.
+10. Settings > How it works has the new parts; What's new has 7.0 at the top.

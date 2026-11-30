@@ -61,12 +61,14 @@ struct CheckIn: Codable, Equatable, Identifiable {
     var tasteNote = ""
     /// Names of picture files in the Photos folder taken with this taste test (6.7). The note may be empty when there are pictures.
     var photos: [String] = []
-    init(date: String, time: String = "", tasteNote: String, photos: [String] = []) { self.date = date; self.time = time; self.tasteNote = tasteNote; self.photos = photos }
-    enum CodingKeys: String, CodingKey { case id, date, time, tasteNote, photos }
+    /// The acid reading taken with this taste test (7.0), e.g. 4.1; nil = none taken.
+    var ph: Double?
+    init(date: String, time: String = "", tasteNote: String, photos: [String] = [], ph: Double? = nil) { self.date = date; self.time = time; self.tasteNote = tasteNote; self.photos = photos; self.ph = ph }
+    enum CodingKeys: String, CodingKey { case id, date, time, tasteNote, photos, ph }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, UUID().uuidString); date = c.get(.date, ""); time = c.get(.time, ""); tasteNote = c.get(.tasteNote, "")
-        photos = c.get(.photos, [])
+        photos = c.get(.photos, []); ph = c.opt(.ph)
     }
 }
 
@@ -115,6 +117,8 @@ struct Batch: Record {
     var waterMl: Double? = 1000
     var roomTempC: Double? = 20
     var jarSizeMl: Double? = 1000
+    /// Weight of the vegetables in grams (7.0, the salt calculator); nil = not weighed.
+    var vegGrams: Double?
     var additions: [String] = []     // the spices
     var vesselType = "Glass jar"
     var weightType = "Glass weight"
@@ -138,11 +142,11 @@ struct Batch: Record {
     var modifiedAt = Date()
     var deletedAt: Date?
     init() {}
-    enum CodingKeys: String, CodingKey { case id, name, vegetable, form, startDate, saltGrams, waterMl, roomTempC, jarSizeMl, additions, vesselType, weightType, lidType, remindEveryDays, checkIns, steps, plan, recipeID, recipeTitle, movedToFridgeDate, outcome, photos, notes, loggedBy, burpAlarm, createdAt, modifiedAt, deletedAt }
+    enum CodingKeys: String, CodingKey { case id, name, vegetable, form, startDate, saltGrams, waterMl, roomTempC, jarSizeMl, vegGrams, additions, vesselType, weightType, lidType, remindEveryDays, checkIns, steps, plan, recipeID, recipeTitle, movedToFridgeDate, outcome, photos, notes, loggedBy, burpAlarm, createdAt, modifiedAt, deletedAt }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, newID("b")); name = c.get(.name, ""); vegetable = c.get(.vegetable, ""); form = c.get(.form, "")
-        startDate = c.get(.startDate, ""); saltGrams = c.opt(.saltGrams); waterMl = c.opt(.waterMl); roomTempC = c.opt(.roomTempC); jarSizeMl = c.opt(.jarSizeMl)
+        startDate = c.get(.startDate, ""); saltGrams = c.opt(.saltGrams); waterMl = c.opt(.waterMl); roomTempC = c.opt(.roomTempC); jarSizeMl = c.opt(.jarSizeMl); vegGrams = c.opt(.vegGrams)
         additions = c.get(.additions, []); vesselType = c.get(.vesselType, ""); weightType = c.get(.weightType, ""); lidType = c.get(.lidType, "")
         remindEveryDays = c.get(.remindEveryDays, 3); checkIns = c.get(.checkIns, []); steps = c.get(.steps, []); plan = c.get(.plan, [])
         recipeID = c.get(.recipeID, ""); recipeTitle = c.get(.recipeTitle, ""); movedToFridgeDate = c.get(.movedToFridgeDate, "")
@@ -287,6 +291,30 @@ struct Lesson: Record {
     }
 }
 
+// MARK: - Live ferments eaten (7.0)
+
+/// "I had some": a little of a live ferment eaten — from one of the jars, or anything else (kefir, miso, yoghurt…).
+struct Serving: Record {
+    var id = newID("s")
+    var date = ""          // "2026-11-29"
+    var time = ""          // "12:30"
+    /// What it was: the jar's name, or a food ("Kefir").
+    var food = ""
+    /// The jar it came from; "" for anything else.
+    var batchID = ""
+    var loggedBy = ""
+    var createdAt = Date()
+    var modifiedAt = Date()
+    var deletedAt: Date?
+    init() {}
+    enum CodingKeys: String, CodingKey { case id, date, time, food, batchID, loggedBy, createdAt, modifiedAt, deletedAt }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = c.get(.id, newID("s")); date = c.get(.date, ""); time = c.get(.time, ""); food = c.get(.food, ""); batchID = c.get(.batchID, "")
+        loggedBy = c.get(.loggedBy, ""); createdAt = c.get(.createdAt, .distantPast); modifiedAt = c.get(.modifiedAt, .distantPast); deletedAt = c.opt(.deletedAt)
+    }
+}
+
 // MARK: - Settings that travel with the data (the same on every device)
 
 struct AppSettings: Codable, Equatable {
@@ -323,18 +351,20 @@ struct AppData: Codable, Equatable {
     var recipes: [Recipe] = []
     var bakes: [Bake] = []
     var lessons: [Lesson] = []
+    /// Live ferments eaten (7.0).
+    var servings: [Serving] = []
     var settings = AppSettings()
     var savedAt = Date.distantPast
     /// Which data format saved this file. 🚨 Raise `currentFormat` by one in EVERY version that adds a stored
     /// field to anything in here: a device still on an older version then says "Update this device first"
     /// and does not write the file — it would save it without the fields it does not know.
     var format = AppData.currentFormat
-    static let currentFormat = 2   // 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos)
+    static let currentFormat = 3   // 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos) · 7.0: 3, servings, CheckIn.ph, Batch.vegGrams
     init() {}
-    enum CodingKeys: String, CodingKey { case batches, presets, recipes, bakes, lessons, settings, savedAt, format }
+    enum CodingKeys: String, CodingKey { case batches, presets, recipes, bakes, lessons, servings, settings, savedAt, format }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
-        batches = c.get(.batches, []); presets = c.get(.presets, []); recipes = c.get(.recipes, []); bakes = c.get(.bakes, []); lessons = c.get(.lessons, [])
+        batches = c.get(.batches, []); presets = c.get(.presets, []); recipes = c.get(.recipes, []); bakes = c.get(.bakes, []); lessons = c.get(.lessons, []); servings = c.get(.servings, [])
         settings = c.get(.settings, AppSettings()); savedAt = c.get(.savedAt, .distantPast); format = c.get(.format, 0)
     }
 
@@ -346,6 +376,7 @@ struct AppData: Codable, Equatable {
         out.recipes = mergeRecords(a.recipes, b.recipes)
         out.bakes = mergeRecords(a.bakes, b.bakes)
         out.lessons = mergeRecords(a.lessons, b.lessons)
+        out.servings = mergeRecords(a.servings, b.servings)
         out.settings = b.settings.modifiedAt > a.settings.modifiedAt ? b.settings : a.settings
         out.savedAt = max(a.savedAt, b.savedAt)
         out.format = max(a.format, b.format)
@@ -358,6 +389,7 @@ struct AppData: Codable, Equatable {
     var liveRecipes: [Recipe] { recipes.filter { !$0.isRemoved } }
     var liveBakes: [Bake] { bakes.filter { !$0.isRemoved } }
     var liveLessons: [Lesson] { lessons.filter { !$0.isRemoved } }
+    var liveServings: [Serving] { servings.filter { !$0.isRemoved } }
     func batch(_ id: String) -> Batch? { batches.first { $0.id == id && !$0.isRemoved } }
     func recipe(_ id: String) -> Recipe? { recipes.first { $0.id == id && !$0.isRemoved } }
     func bake(_ id: String) -> Bake? { bakes.first { $0.id == id && !$0.isRemoved } }

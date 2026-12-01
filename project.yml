@@ -12,7 +12,7 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "7.0"
+    MARKETING_VERSION: "7.0.1"
     CURRENT_PROJECT_VERSION: "13"
 packages:
   # The shared AMS icon hub (SVG path reader, hand-drawn icons), pinned to one commit so a hub change never arrives by surprise.
@@ -40,6 +40,10 @@ targets:
         com.apple.security.files.user-selected.read-write: true
     settings:
       base:
+        # 1 Dec 2026: the app file reads "AMS FermentLog" (with spaces); inside it keeps its old joined name.
+        PRODUCT_NAME: "AMS FermentLog"
+        PRODUCT_MODULE_NAME: AMSFermentLog
+        EXECUTABLE_NAME: AMSFermentLog
         PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSFermentLog
         # iPhone AND iPad. iPad means all four orientations (upload error 90474).
         TARGETED_DEVICE_FAMILY: "1,2"

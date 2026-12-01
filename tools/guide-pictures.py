@@ -7,7 +7,7 @@ day and then by night; each is cut to the part the guide shows and saved as App/
 -night.jpg at 2 pixels a point (GuideImages.pixelsPerPoint).
 
     1. Use only YOUR simulator (other conversations use theirs), booted, with a Debug build installed:
-         xcrun simctl install <id> <build>/AMSFermentLog.app
+         xcrun simctl install <id> <build>/AMS FermentLog.app
     2. python3 tools/guide-pictures.py shoot <simulator id> <raw folder> [raw name ...]
     3. python3 tools/guide-pictures.py cut <raw folder> [name ...]
 Look at every picture before you ship it; when a screen changed, move its circles (GuideMark in GuideContent.swift) too.

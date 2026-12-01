@@ -10,7 +10,7 @@ OUT="${1:-build/shots/mac-all}"
 DD="${TMPDIR:-/tmp}/AMSFermentLog-macpictures"
 xcodegen generate >/dev/null
 xcodebuild -project AMSFermentLog.xcodeproj -scheme AMSFermentLog -destination 'platform=macOS' -derivedDataPath "$DD" build 2>&1 | grep -E "error:|BUILD" || true
-APP="$DD/Build/Products/Debug/AMSFermentLog.app"
+APP="$DD/Build/Products/Debug/AMS FermentLog.app"
 BIN="$APP/Contents/MacOS/AMSFermentLog"
 [ -x "$BIN" ] || { echo "no Mac app built"; exit 1; }
 swiftc -O tools/winid.swift -o "$DD/winid"
@@ -97,7 +97,7 @@ for MODE in light dark; do
       # QUIET=1 → the window opens BEHIND whatever he is working in and never takes his typing.
       open -g -n "$APP" --args -uiTesting -sample -$MODE -tall -AppleInterfaceStyle $STYLE $ARGS
       sleep 3.8
-      PID=$(pgrep -n -f "AMSFermentLog-macpictures/Build/Products/Debug/AMSFermentLog.app/Contents/MacOS/AMSFermentLog")
+      PID=$(pgrep -n -f "AMSFermentLog-macpictures/Build/Products/Debug/AMS FermentLog.app/Contents/MacOS/AMSFermentLog")
     else
       "$BIN" -uiTesting -sample -$MODE -tall -AppleInterfaceStyle $STYLE $ARGS >/dev/null 2>&1 &
       PID=$!

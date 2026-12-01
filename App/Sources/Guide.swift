@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.0"
+    static let appVersion = "7.0.1"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,10 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.0.1 (build 14)", date: "1 Dec 2026", lines: [
+            "Changed: on the Mac, the app\u{2019}s file is now called \u{201C}AMS FermentLog\u{201D} with spaces, like your other apps, so Finder, Alfred and Spotlight show it that way. Before: AMSFermentLog.",
+            "Nothing else changes: your jars, settings and the name on the iPhone stay the same.",
+        ]),
         Release(version: "7.0 (build 13)", date: "29 Nov 2026", lines: [
             "New: Live ferments this week. Before: the app logged jars, but not what you actually ate. Now: a card on the Jars list, above the three tiles, helps you follow Tim Spector’s idea: “A little, every day, of many kinds.” It shows seven small day dots, Monday to Sunday: a filled indigo dot means you ate something live that day, an empty ring means you did not, and today’s dot has a thicker outline. Under them it says, for example, “4 of 7 days · 3 kinds”, so 4 days of the 7 had something live and you ate 3 different kinds. The week always runs Monday to Sunday and starts again on Monday.",
             "New: the button “I had some”. It opens a sheet with chips: first your jars that are fermenting or in the fridge, then Sauerkraut, Kimchi, Pickles, Kefir, Yoghurt, Kombucha, Miso, Cheese and Sourdough (one that is already your jar’s name is not shown twice), and a box “Something else”. Pick one, set “When” (now, or earlier today or on another day) and press Save; Cancel closes it. The same sheet lists this week’s servings, newest first, each with Remove. Example: Wednesday 12:30, you pick “Spicy carrot”, Save, and Wednesday’s dot fills.",

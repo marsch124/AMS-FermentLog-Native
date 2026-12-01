@@ -11,7 +11,7 @@ UD="$1"; OUT="${2:-build/shots/phone-all}"
 DD="${TMPDIR:-/tmp}/AMSFermentLog-build"
 xcodegen generate >/dev/null
 xcodebuild -project AMSFermentLog.xcodeproj -scheme AMSFermentLog -destination "platform=iOS Simulator,id=$UD" -derivedDataPath "$DD" build 2>&1 | grep -E "error:|BUILD" || true
-APP="$DD/Build/Products/Debug-iphonesimulator/AMSFermentLog.app"
+APP="$DD/Build/Products/Debug-iphonesimulator/AMS FermentLog.app"
 [ -d "$APP" ] || { echo "no app built"; exit 1; }
 xcrun simctl install "$UD" "$APP"
 ID=com.schabbauer.AMSFermentLog

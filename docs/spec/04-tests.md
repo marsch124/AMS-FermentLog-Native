@@ -83,6 +83,10 @@ These two files are being rewritten alongside the 6.0 texts; the list above is w
 
 No new tests. The sample and test data use the invented names "Sam" and "Eva" instead of real names; the tests keep their meaning.
 
+## 7.0.1 (1 Dec 2026)
+
+No new tests. Mac only: the app file is now "AMS FermentLog.app" (PRODUCT_NAME with a space; before: AMSFermentLog.app). The module and the executable keep the joined name AMSFermentLog, so tests, data and the iPhone name do not change.
+
 ## Added in 7.0 (gut-health picks)
 
 `Tests/SpectorTests.swift` (data tests for the rules in `LogicSpector.swift`: the week of live ferments, the choices of "I had some", the salt calculator, the acid reading, the safety verdict, the day-by-day list, format 3). Written separately; the list of its tests is kept in that file.

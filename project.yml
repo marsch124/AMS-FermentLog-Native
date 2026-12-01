@@ -99,7 +99,8 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSFermentLogTests
-        "TEST_HOST[sdk=macosx*]": $(BUILT_PRODUCTS_DIR)/AMSFermentLog.app/Contents/MacOS/AMSFermentLog
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AMS FermentLog.app/AMSFermentLog"
+        "TEST_HOST[sdk=macosx*]": "$(BUILT_PRODUCTS_DIR)/AMS FermentLog.app/Contents/MacOS/AMSFermentLog"
         "BUNDLE_LOADER[sdk=macosx*]": $(TEST_HOST)
   AMSFermentLogUITests:
     type: bundle.ui-testing

@@ -1,0 +1,1 @@
+Mac: press Shift, Command and ? (or Help > All keys): the All keys window opens with the cursor in its search box. Tab goes to Help; Enter = Done; Esc closes. iPhone and iPad: nothing changed.

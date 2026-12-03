@@ -218,3 +218,7 @@ Pictures: `tools/guide-pictures.py` raw names `saltcalc`, `jarsafety`, `safechec
 ## 7.1 (build 15): the shared All keys window, 3 Dec 2026
 
 AMS-Keys package (project.yml, revision ace3c78; fixed keys, no Open Settings). `AllKeys.swift`: `AllKeysList.cards` (Add, Find and go, Help; 8 lines) and `AllKeysView` (Mac only). `Window("All keys", id: "keys")`; Help ▸ All keys = ⌘? opens it; Help in the window posts `.openRoute(.guide)`. Test `Keys71Tests`. iPhone and iPad unchanged.
+
+## 7.2 (build 16): ⇧⌘? and the shared Tab order, 3 Dec 2026
+
+AMS-Keys pinned to tag 1.1.0 (revision 9bbb982): cursor in the search field, Tab → Help (no Open Settings), Enter = Done, Esc closes. The key is ⇧⌘? (was ⌘?). macOS keeps ⇧⌘? for "open the Help menu", so a menu item with that key never fired; `AllKeysMacKey` (AllKeys.swift, Mac only, a fixed modifier on `RootView`) catches the key with a local `NSEvent` monitor (shifted character "?", so any keyboard layout) and opens the "keys" window. Help ▸ All keys remains, with the key in its title. iPhone and iPad: no All keys window (no menu keys), unchanged. Test `Keys71Tests` (key list) and `ScreenTests` (real key press on the Mac).

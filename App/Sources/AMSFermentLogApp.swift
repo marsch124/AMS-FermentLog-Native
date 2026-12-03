@@ -14,6 +14,9 @@ struct AMSFermentLogApp: App {
         WindowGroup(id: "main") {
             RootView()
                 .environmentObject(store)
+                #if os(macOS)
+                .modifier(AllKeysMacKey())   // 7.2: ⇧⌘? (the menu key is taken by macOS); a fixed modifier, never conditional at run time
+                #endif
         }
         // Alarm hooks sit on the scene, never on the window's view (a Mac trap). `initial: true` = once at launch.
         .onChange(of: phase, initial: true) { _, now in
@@ -58,7 +61,7 @@ struct AMSFermentLogApp: App {
     #if os(macOS)
     private struct AllKeysCommand: View {
         @Environment(\.openWindow) private var openWindow
-        var body: some View { Button("All keys") { openWindow(id: "keys") }.keyboardShortcut("?", modifiers: .command) }
+        var body: some View { Button("All keys\u{2009}\u{2009}\u{21E7}\u{2318}?") { openWindow(id: "keys") } }   // 7.2: the key itself is caught by AllKeysMacKey
     }
     private func post(_ r: Route) { NotificationCenter.default.post(name: .openRoute, object: r) }
     #endif

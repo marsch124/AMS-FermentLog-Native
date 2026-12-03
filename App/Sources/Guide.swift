@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.1"
+    static let appVersion = "7.2"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,11 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.2 (build 16)", date: "3 Dec 2026", lines: [
+            "Changed: the key for the All keys window on the Mac is now \u{21E7}\u{2318}? (Shift, Command, ?), the same in every AMS app. Before: \u{2318}? \u{2014} and in fact that key did nothing, because the Mac keeps it for its own Help menu; only the menu entry worked. Now: \u{21E7}\u{2318}? opens the window.",
+            "Changed: the window behaves the same in all apps. The cursor starts in the search box; Tab goes to Help; Enter = Done; Esc closes. FermentLog\u{2019}s keys cannot be changed, so there is no Open Settings button.",
+            "Nothing else changes. The iPhone and iPad are as they were (they have no menu keys). Your jars and settings are untouched.",
+        ]),
         Release(version: "7.1 (build 15)", date: "3 Dec 2026", lines: [
             "New: the All keys window on the Mac. Before: the keys were only in the menus. Now: press \u{2318}? (or Help \u{25B8} All keys) and one window shows them in small cards (Add, Find and go, Help), each key right after its words, with a search box on top. Help opens How it works; Done or Esc closes it. The keys cannot be changed, so there is no settings button.",
             "Nothing else changes. The iPhone and iPad are as they were (they have no menu keys). Your jars and settings are untouched.",

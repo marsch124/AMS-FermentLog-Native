@@ -133,4 +133,16 @@ final class ScreenTests: XCTestCase {
         while Date() < end { if cond() { return true }; Thread.sleep(forTimeInterval: 0.3) }
         return cond()
     }
+
+    /// 7.2: the real key press Shift-Command-? opens the All keys window on the Mac (the menu key is taken by macOS).
+    func testShiftCommandQuestionMarkOpensAllKeys() throws {
+        #if os(macOS)
+        let app = launch()
+        sleep(3)
+        app.typeKey("/", modifierFlags: [.command, .shift])
+        XCTAssertTrue(app.staticTexts["All keys"].waitForExistence(timeout: 6))
+        #else
+        throw XCTSkip("Mac only")
+        #endif
+    }
 }

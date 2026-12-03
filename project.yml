@@ -12,8 +12,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "7.1"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "7.2"
+    CURRENT_PROJECT_VERSION: "16"
 packages:
   # The shared AMS icon hub (SVG path reader, hand-drawn icons), pinned to one commit so a hub change never arrives by surprise.
   AMSIcons:
@@ -22,7 +22,7 @@ packages:
   # 7.1: the shared All keys window, pinned to one commit.
   AMSKeys:
     url: https://github.com/marsch124/AMS-Keys
-    revision: ace3c78cc18a34cdb3d21c90a95c66c86cd03972
+    revision: 9bbb982df069d26b6475975205c8dc9305683685
 targets:
   AMSFermentLog:
     type: application

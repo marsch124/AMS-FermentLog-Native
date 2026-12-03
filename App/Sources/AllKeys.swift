@@ -3,7 +3,7 @@ import SwiftUI
 import AMSKeys
 #endif
 
-/// 7.1: the keys of the Mac app for the shared All keys window (AMS-Keys). The keys are fixed. Mac only: the iPhone and
+/// 7.2: the key is ⇧⌘? (was ⌘?). 7.1: the keys of the Mac app for the shared All keys window (AMS-Keys). The keys are fixed. Mac only: the iPhone and
 /// iPad have no menu keys.
 enum AllKeysList {
     struct Line: Equatable { let id: String, symbol: String, title: String, key: String }
@@ -24,7 +24,7 @@ enum AllKeysList {
             l("nextPhoto", "chevron.right", "Next photo, in the viewer", "→"),
         ]),
         Card(title: "Help", lines: [
-            l("keys", "keyboard", "Show all keys", "⌘?"),
+            l("keys", "keyboard", "Show all keys", "⇧⌘?"),
         ]),
     ]
 }
@@ -49,6 +49,34 @@ struct AllKeysView: View {
                        }
                    },
                    done: { dismissWindow(id: "keys") })
+    }
+}
+#endif
+
+#if os(macOS)
+import AppKit
+
+/// 7.2: ⇧⌘? is macOS's own key for "open the Help menu"; the system takes it before a menu item with that key is
+/// asked. Caught here, ahead of the menus (as in PARAGON 382). Layout-free: its shifted character must be "?".
+struct AllKeysMacKey: ViewModifier {
+    @Environment(\.openWindow) private var openWindow
+    @State private var monitor: Any?
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard monitor == nil else { return }
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                    let key = event.charactersIgnoringModifiers
+                    let shifted = event.characters(byApplyingModifiers: .shift)
+                    if flags == [.command, .shift], shifted == "?" || key == "?" || key == "/" {
+                        openWindow(id: "keys")
+                        return nil
+                    }
+                    return event
+                }
+            }
+            .onDisappear { if let monitor { NSEvent.removeMonitor(monitor) }; monitor = nil }
     }
 }
 #endif

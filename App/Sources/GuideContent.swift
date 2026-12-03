@@ -158,7 +158,7 @@ enum GuideContent {
             .n(1, "Results come as you type, and every word you type must be found, in any order."),
             .n(2, "They are grouped as Jars, Bakes and Recipes, each with its count."),
             .n(3, "Tap a result to open it."),
-            .plain("On iPhone Search is at the top right of Home; on iPad and Mac it is at the side, and ⌘F on the Mac. ⌘? on the Mac shows every key in one window."),
+            .plain("On iPhone Search is at the top right of Home; on iPad and Mac it is at the side, and ⌘F on the Mac. ⇧⌘? on the Mac shows every key in one window."),
             .plain("It looks in names, notes, taste notes, ingredients, steps and more, but not in pictures, lessons or the problems of an outcome."),
             .plain("The find box on the Jars list is smaller and looks only at jar names and vegetables."),
         ]),

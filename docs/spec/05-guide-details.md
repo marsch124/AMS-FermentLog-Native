@@ -214,3 +214,7 @@ Marks:
 The short guide lines for these six parts are in `GuideContent.swift`; every detail (numbers, colours, rules) is in 02-screens.md and 03-rules.md under 7.0.
 Pictures: `tools/guide-pictures.py` raw names `saltcalc`, `jarsafety`, `safecheck`, `flip`, `serving` (+ `jars` for Live ferments), cut names `live`, `serving`, `salt`, `jarsafety`, `safecheck`, `flip`.
 "Your jars" moved its circles down 140 points (the Live ferments card now sits on top) and got circle 7; "A jar’s page" moved circles 3–5 down about 100 points and got circle 6 (I had some of this jar).
+
+## 7.1 (build 15): the shared All keys window, 3 Dec 2026
+
+AMS-Keys package (project.yml, revision ace3c78; fixed keys, no Open Settings). `AllKeys.swift`: `AllKeysList.cards` (Add, Find and go, Help; 8 lines) and `AllKeysView` (Mac only). `Window("All keys", id: "keys")`; Help ▸ All keys = ⌘? opens it; Help in the window posts `.openRoute(.guide)`. Test `Keys71Tests`. iPhone and iPad unchanged.

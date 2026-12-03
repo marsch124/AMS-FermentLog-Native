@@ -36,10 +36,14 @@ struct AMSFermentLogApp: App {
             CommandGroup(replacing: .help) {
                 Button("How it works") { post(.guide) }
                 Button("What's new") { post(.whatsNew) }
+                // 7.1: the shared All keys window.
+                AllKeysCommand()
             }
         }
         #endif
         #if os(macOS)
+        Window("All keys", id: "keys") { AllKeysView() }
+            .windowResizability(.contentMinSize)
         // ⌘, opens Settings in its own window, as Mac apps do.
         Settings {
             NavigationStack { SettingsScreen().routes() }
@@ -52,6 +56,10 @@ struct AMSFermentLogApp: App {
     }
 
     #if os(macOS)
+    private struct AllKeysCommand: View {
+        @Environment(\.openWindow) private var openWindow
+        var body: some View { Button("All keys") { openWindow(id: "keys") }.keyboardShortcut("?", modifiers: .command) }
+    }
     private func post(_ r: Route) { NotificationCenter.default.post(name: .openRoute, object: r) }
     #endif
 }

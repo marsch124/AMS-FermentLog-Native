@@ -1,0 +1,2 @@
+Mac: press Command and ? (or Help > All keys): a window with small coloured cards of keys opens. Type a word in the search box: only matching lines stay. Help opens How it works; Done or Esc closes it.
+iPhone and iPad: nothing changed.

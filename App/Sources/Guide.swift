@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.0.1"
+    static let appVersion = "7.1"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,10 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.1 (build 15)", date: "3 Dec 2026", lines: [
+            "New: the All keys window on the Mac. Before: the keys were only in the menus. Now: press \u{2318}? (or Help \u{25B8} All keys) and one window shows them in small cards (Add, Find and go, Help), each key right after its words, with a search box on top. Help opens How it works; Done or Esc closes it. The keys cannot be changed, so there is no settings button.",
+            "Nothing else changes. The iPhone and iPad are as they were (they have no menu keys). Your jars and settings are untouched.",
+        ]),
         Release(version: "7.0.1 (build 14)", date: "1 Dec 2026", lines: [
             "Changed: on the Mac, the app\u{2019}s file is now called \u{201C}AMS FermentLog\u{201D} with spaces, like your other apps, so Finder, Alfred and Spotlight show it that way. Before: AMSFermentLog.",
             "Nothing else changes: your jars, settings and the name on the iPhone stay the same.",

@@ -12,6 +12,12 @@ struct GuideScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap * 1.5) {
+                // 7.2.1: the first line opens the course (a practice screen in the browser).
+                Link("Course: learn it with a practice screen", destination: URL(string: "https://claude.ai/artifact/UYUhghCW7xmcPpU9xtuCVs")!)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Area.settings.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("guide-course")
                 ForEach(GuideContent.sections) { s in
                     GuidePartView(section: s) { viewing = $0 }
                 }

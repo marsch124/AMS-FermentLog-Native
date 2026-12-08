@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.2"
+    static let appVersion = "7.2.1"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,10 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.2.1 (build 17)", date: "8 Dec 2026", lines: [
+            "New: How it works starts with a line, \u{201C}Course: learn it with a practice screen\u{201D}, that opens this app\u{2019}s course in the browser. Before: the guide began with The basics. Now: tap the first line and a practice screen opens where you try every part without touching your own data.",
+            "Nothing else changes. Your jars and settings are untouched.",
+        ]),
         Release(version: "7.2 (build 16)", date: "3 Dec 2026", lines: [
             "Changed: the key for the All keys window on the Mac is now \u{21E7}\u{2318}? (Shift, Command, ?), the same in every AMS app. Before: \u{2318}? \u{2014} and in fact that key did nothing, because the Mac keeps it for its own Help menu; only the menu entry worked. Now: \u{21E7}\u{2318}? opens the window.",
             "Changed: the window behaves the same in all apps. The cursor starts in the search box; Tab goes to Help; Enter = Done; Esc closes. FermentLog\u{2019}s keys cannot be changed, so there is no Open Settings button.",

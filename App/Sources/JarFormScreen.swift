@@ -24,6 +24,7 @@ struct JarFormScreen: View {
     @State private var aiBusy = false
     /// 7.4: In brine or Dry-salted — decides whether Water or Vegetables (g) sits on top; dry jars are saved without water.
     @State private var method: SaltMethod = .brine
+    @State private var guessedDry = false   // the form switched to Dry-salted itself (once)
     /// 7.4: New jar shows only the few fields on top; the rest folds under "More details". Edit opens it.
     @State private var showMore = false
 
@@ -252,13 +253,16 @@ struct JarFormScreen: View {
         // 7.4: dry when the jar has no water, or (new jar) when its name or vegetable says kimchi, sauerkraut or cabbage.
         let looksDry = Logic.looksDrySalted(name: batch.name, vegetable: batch.vegetable)
         method = Logic.saltMethod(batch) == .dry || (!isEdit && looksDry) ? .dry : .brine
+        guessedDry = !isEdit && looksDry
         showMore = isEdit || PictureArgs.has("jarFormMore")
     }
 
     /// 7.4: a new jar whose name or vegetable says kimchi, sauerkraut or cabbage turns Dry-salted by itself.
     private func guessMethod() {
-        guard loaded, !isEdit, Logic.looksDrySalted(name: batch.name, vegetable: vegetable) else { return }
+        // Guess once: after that, In brine picked by hand stays In brine.
+        guard loaded, !isEdit, !guessedDry, Logic.looksDrySalted(name: batch.name, vegetable: vegetable) else { return }
         method = .dry
+        guessedDry = true
     }
 
     private func addSpice() {

@@ -14,7 +14,7 @@ On the iPhone there are five tabs along the bottom:
 • Insights — what makes your best jars and bakes.
 • Settings — alarms, iCloud, safety copies, export, the AI assistant and this guide.
 On the iPad and the Mac the same things stand in a list at the side: Jars, Bakes, Recipes, Insights, Search, Settings. A New button at the top right of the page offers New jar, New bake and New recipe. On the Mac these keys work: ⌘N new jar, ⌥⌘N new bake, ⇧⌘N new recipe, ⌘F search, ⌘, Settings; the Help menu opens this guide and What’s new.
-Every page where you change something has Cancel and Save; on the Mac, Escape is Cancel, and Save is in the full colour of its part (orange for jars, gold-brown for bakes, purple for recipes). The main button of a page is always in full colour. Each part of the app has its own colour: Jars orange, Bakes gold-brown, Recipes purple, Insights teal, Search slate blue, Settings grey-blue.
+Every page where you change something has Cancel and Save; on the Mac, Escape is Cancel, and Save is in the full colour of its part (orange for jars, gold-brown for bakes, purple for recipes). The main button of a page is always in full colour. Each part of the app has its own colour: Jars orange, Bakes gold-brown, Recipes purple, Insights plum, Search slate blue, Settings grey-blue.
 Settings › Appearance picks System, Light or Dark for this device only; on the Mac it also decides how the Settings window (⌘,) looks. The version number is at the bottom of Settings.
 
 ## Your jars
@@ -227,3 +227,8 @@ AMS-Keys pinned to tag 1.1.0 (revision 9bbb982): cursor in the search field, Tab
 ## 7.3 additions
 
 Log while you make it: the Log bar (Picture, Step, Taste, Burped) at the bottom of a jar that is not done; a picture within 10 minutes of a written step joins it; the screen stays on on the jar's first day (Settings switch). A recipe for a friend: Make a recipe builds the full recipe from the jar; Send to a friend makes a PDF or a one-file web page. Details: `03-rules.md`, "Live session and recipe for a friend".
+
+
+## 7.4 additions
+
+Simpler. Jar page: More menu (I had some, Is this safe?, Duplicate, Share, Make a recipe, AI tips), one facts line, Burp block gone, Safety only with a pH, Day by day folded. Log bar: Step shows 6 ready-made steps per type (Kimchi, Sauerkraut, Pickles, Other chips), last own steps 3; Taste shows six words. iPhone and iPad have no add box under the Timeline. Recipe page: three buttons and a More menu; Send to a friend has Send a link (PDF in the owner's iCloud Drive, a download link is shared; errors in red). New jar: Name, Vegetable, Vegetables (g) or Water (ml), calculator, Salt; the rest under More details; names with kimchi, sauerkraut, kraut or Cabbage switch to Dry-salted. Insights is plum. Signs in this app is 14 lines: state colours, Taste test due, Timeline marks, indigo, amber, red, green tick, coloured outline, full-colour button, Log bar, More, Undo bar, colours of the parts. Details: `03-rules.md`, "Simpler (7.4)".

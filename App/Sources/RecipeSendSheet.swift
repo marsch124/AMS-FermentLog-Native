@@ -11,6 +11,10 @@ struct RecipeSendSheet: View {
     @State private var page: URL?
     @State private var problem = ""
     @State private var making = false
+    /// 7.4: the iCloud link for the PDF, made when he taps Make a link.
+    @State private var link: URL?
+    @State private var linkBusy = false
+    @State private var linkStatus = ""
 
     private var author: String? {
         let n = store.data.settings.activePerson.trimmingCharacters(in: .whitespaces)
@@ -35,10 +39,11 @@ struct RecipeSendSheet: View {
                         sendButton("Send as web page", url: page, primary: false, id: "send-page")
                     }
                     .buttonStyle(.plain)
+                    linkRow
                     if making { Text("Making the files…").font(.caption).foregroundStyle(Theme.muted) }
                     if !problem.isEmpty { Text(problem).font(.caption).foregroundStyle(Theme.problem).accessibilityIdentifier("send-problem") }
                 } footer: {
-                    Text("PDF: opens on any phone and prints on A4. Web page: one file with the pictures inside — it opens in the phone's browser, no app needed.")
+                    Text("PDF: opens on any phone and prints on A4. Web page: one file with the pictures inside — it opens in the phone's browser, no app needed. Link: the PDF goes into this app's folder in your iCloud Drive; your friend taps the link to get it.")
                         .font(.caption)
                 }
             }
@@ -74,9 +79,40 @@ struct RecipeSendSheet: View {
         }
     }
 
+    /// 7.4: Make a link → (iCloud takes the PDF) → Send the link.
+    @ViewBuilder private var linkRow: some View {
+        let label = { (t: String) in
+            Text(t).font(.headline).foregroundStyle(Area.recipes.color)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Area.recipes.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        if let link {
+            ShareLink(item: link, subject: Text(recipe.title), message: Text(recipe.title)) { label("Send the link") }
+                .buttonStyle(.plain).accessibilityIdentifier("send-link")
+        } else {
+            Button { makeLink() } label: { label(linkBusy ? "Making the link…" : "Make a link") }
+                .buttonStyle(.plain).disabled(linkBusy || pdf == nil).accessibilityIdentifier("send-make-link")
+        }
+        if !linkStatus.isEmpty {
+            Text(linkStatus).font(.caption).foregroundStyle(linkBusy ? Theme.muted : Theme.problem).accessibilityIdentifier("send-link-status")
+        }
+    }
+
+    @MainActor private func makeLink() {
+        guard let pdf else { return }
+        linkBusy = true; linkStatus = "Putting the recipe in iCloud…"
+        Task {
+            do {
+                link = try await RecipeLink.make(from: pdf, title: recipe.title) { s in Task { @MainActor in linkStatus = s } }
+                linkStatus = ""
+            } catch { linkStatus = error.localizedDescription }
+            linkBusy = false
+        }
+    }
+
     /// Makes both files for the current switches. A failure says why (never silent).
     @MainActor private func make() async {
-        making = true; problem = ""; pdf = nil; page = nil
+        making = true; problem = ""; pdf = nil; page = nil; link = nil
         let r = recipe, o = options, a = author
         let photo: (String) -> Data? = { name in try? Data(contentsOf: store.photoURL(name)) }
         do { page = try RecipeExport.webPageFile(r, options: o, author: a, photo: photo) }
@@ -84,5 +120,41 @@ struct RecipeSendSheet: View {
         do { pdf = try await RecipeExport.pdfFile(r, options: o, author: a, photo: photo) }
         catch { problem = "The PDF could not be made: \(error.localizedDescription)" }
         making = false
+    }
+}
+
+/// 7.4: a link a friend can tap. The PDF is copied into this app's folder in iCloud Drive ("Sent recipes"),
+/// and once iCloud has it, Apple gives a download link for it. No new account; it costs nothing.
+@MainActor enum RecipeLink {
+    enum Problem: LocalizedError {
+        case noICloud, notUploaded
+        var errorDescription: String? {
+            switch self {
+            case .noICloud: "This device is not signed in to iCloud Drive, so no link can be made. Send the PDF instead."
+            case .notUploaded: "iCloud has not taken the recipe yet — is there internet? Try again in a minute, or send the PDF."
+            }
+        }
+    }
+
+    static func make(from pdf: URL, title: String, status: @escaping (String) -> Void) async throws -> URL {
+        let fm = FileManager.default
+        guard let cloud = fm.url(forUbiquityContainerIdentifier: Store.containerID) else { throw Problem.noICloud }
+        let dir = cloud.appendingPathComponent("Documents", isDirectory: true).appendingPathComponent("Sent recipes", isDirectory: true)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let name = title.components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined(separator: "-")
+        let dest = dir.appendingPathComponent((name.isEmpty ? "Recipe" : name) + ".pdf")
+        if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
+        try fm.copyItem(at: pdf, to: dest)
+        var uploaded = false
+        for second in 0..<90 {   // iCloud usually takes a small PDF within seconds
+            var u = dest
+            u.removeAllCachedResourceValues()
+            if (try? u.resourceValues(forKeys: [.ubiquitousItemIsUploadedKey]))?.ubiquitousItemIsUploaded == true { uploaded = true; break }
+            if second > 0 { status("Waiting for iCloud to take the recipe… \(second) s") }
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+        guard uploaded else { throw Problem.notUploaded }
+        var expires: NSDate?
+        return try fm.url(forPublishingUbiquitousItemAt: dest, expiration: &expires)
     }
 }

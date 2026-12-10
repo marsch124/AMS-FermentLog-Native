@@ -73,7 +73,7 @@ CUTS = {
     # 7.0
     "live":        ("jars", (0, 205, 393, 328)),
     "serving":     ("serving", (0, 90, 393, 565)),
-    "salt":        ("saltcalc", (0, 145, 393, 330)),
+    "salt":        ("saltcalc", (0, 435, 393, 735)),
     "jarsafety":   ("jarsafety", (0, 380, 393, 530)),
     "safecheck":   ("safecheck", (0, 130, 393, 735)),
     "flip":        ("flip", (0, 150, 393, 515)),

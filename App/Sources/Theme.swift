@@ -57,7 +57,7 @@ enum Area: String, CaseIterable, Identifiable {
         case .jars: Theme.brand                                   // the web app's carrot orange
         case .bakes: Color(day: 0xA9751C, night: 0xE0AE4F)         // warm brown-gold
         case .recipes: Color(day: 0x6B46A8, night: 0xC7AEF0)       // the web's recipe-pill purple
-        case .insights: Color(day: 0x1E7F8F, night: 0x55BCCB)      // teal-blue
+        case .insights: Color(day: 0x9C3F74, night: 0xD27BAA)      // plum (7.4: was teal-blue — no teal)
         case .search: Color(day: 0x4F6490, night: 0x9DB1DD)        // calm slate-blue
         case .settings: Color(day: 0x66788C, night: 0xA4B3C4)      // grey-blue
         }
@@ -68,7 +68,7 @@ enum Area: String, CaseIterable, Identifiable {
         case .jars: Color(day: 0xE8722C, night: 0xD9651F)
         case .bakes: Color(day: 0x9A6816, night: 0xA97B22)
         case .recipes: Color(day: 0x6B46A8, night: 0x7A56BA)
-        case .insights: Color(day: 0x1E7F8F, night: 0x238FA0)
+        case .insights: Color(day: 0x9C3F74, night: 0xA84A80)
         case .search: Color(day: 0x4F6490, night: 0x5B72A3)
         case .settings: Color(day: 0x5A6C80, night: 0x6B7D91)
         }

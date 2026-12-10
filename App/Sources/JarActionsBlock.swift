@@ -1,35 +1,17 @@
 import SwiftUI
 
-/// Duplicate, Share, Make a recipe (7.3), AI tips.
-struct JarActionsBlock: View {
+/// 7.4: the AI tips, asked for from the jar's More menu (Duplicate, Share and Make a recipe live in that menu too).
+struct JarTipsBlock: View {
     @EnvironmentObject var store: Store
     let batch: Batch
-    @State private var recipeDraft: Recipe?
-    @State private var openRecipe = false
+    @Binding var ask: Bool
     @State private var tips = ""
     @State private var tipsStatus = ""
     @State private var tipsBusy = false
 
-    private var hasDidLines: Bool { Logic.timelineEntries(batch).contains { $0.kind == .did && !$0.isBurp } }
-
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
-            FlowLayout(spacing: Theme.gap) {
-                Button("Duplicate") { duplicate() }
-                    .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-duplicate")
-                ShareLink(item: JarSummary.text(batch), subject: Text("FermentLog jar")) { Text("Share") }
-                    .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-share")
-                if hasDidLines {
-                    Button("Make a recipe") {   // 7.3: the whole recipe, pictures and times included
-                        recipeDraft = Logic.friendRecipe(from: batch, now: Date()); openRecipe = true
-                    }
-                    .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-steps-to-recipe")
-                }
-                if AI.hasKey {
-                    Button(tipsBusy ? "Thinking…" : "AI tips") { getTips() }.disabled(tipsBusy)
-                        .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-ai-tips")
-                }
-            }
+            if tipsBusy { Text("Thinking…").font(.caption).foregroundStyle(Theme.muted) }
             if !tipsStatus.isEmpty { Text(tipsStatus).font(.caption).foregroundStyle(Theme.muted) }
             if !tips.isEmpty {
                 Block(title: "Suggested tips", area: .jars) {
@@ -43,15 +25,7 @@ struct JarActionsBlock: View {
                 }
             }
         }
-        .navigationDestination(isPresented: $openRecipe) {
-            if let d = recipeDraft { RecipeFormScreen(recipeID: nil, draft: d) }
-        }
-    }
-
-    private func duplicate() {
-        let dup = Logic.duplicateBatch(batch)
-        store.save(dup)
-        NotificationCenter.default.post(name: .openRoute, object: Route.jar(dup.id))
+        .onChange(of: ask) { _, on in if on { ask = false; getTips() } }
     }
 
     private func getTips() {

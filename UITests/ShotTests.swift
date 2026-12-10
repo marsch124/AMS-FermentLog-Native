@@ -60,8 +60,10 @@ final class ShotTests: XCTestCase {
         openCabbage(app)
         shot(2, "jar-top")
         scroll(app, 1); shot(3, "jar-burp-todo")
+        #if os(macOS)   // 7.4: the add box is on the Mac only
         let add = el(app, "jar-timeline-add"); reveal(app, add)
         shot(4, "jar-timeline-add")
+        #endif
         // line editor sheet
         let line = prefix(app, "jar-timeline-line-")
         if !line.isHittable { app.swipeDown(velocity: .slow) }

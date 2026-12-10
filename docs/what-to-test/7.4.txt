@@ -1,0 +1,20 @@
+New in 7.4: simpler. Fewer buttons, shorter pages.
+
+iPhone and iPad:
+1. Open a jar. At the top right there is Edit and a new "More" menu. Look inside: I had some of this jar, Is this safe?, Duplicate, Share, Make a recipe.
+2. The jar page is shorter: no Burp block, one line of facts (like "Cabbage - Chopped - 1200 g - salt 2.5 % of veg - 19 C"), "Day by day" folded (tap it). Safety shows only after a taste test with a pH.
+3. There is no add box under the Timeline any more. Use the Log bar. Tap Step: four chips on top (Kimchi, Sauerkraut, Pickles, Other) and 6 steps. Try another chip.
+4. Tap Taste: tap Salty and Crunchy, Save. The line reads "Salty, crunchy". Add your own words and a pH too.
+5. Tap New jar. Only Name, Vegetable, Vegetables (g) or Water (ml), the salt calculator and Salt show. Open "More details" for the rest. Type "Savoy kimchi" as the name: it switches to Dry-salted and Water disappears.
+6. Open Edit on a jar: More details is already open, with the Burp alarm switch under Reminders.
+7. Open a recipe. The top card has 3 buttons: Start a jar from this recipe, Send to a friend, More.
+8. Send to a friend: try the new "Make a link", then "Send the link". Send it to yourself, tap it: Apple shows a download page, then the PDF. Turn iCloud Drive off and try again: the card should say why in red.
+9. Open Insights: it is plum now, not blue-green.
+10. Settings > How it works: Signs in this app is much shorter.
+
+Mac:
+1. Same More menus on the jar page and the recipe page.
+2. The add box under the Timeline is still there on the Mac.
+3. Try Step, Taste and Make a link. Escape closes a sheet without saving.
+
+Please tell me if you miss a button that moved, if the steps for a type look wrong, or if the link does not open.

@@ -90,3 +90,16 @@ No new tests. Mac only: the app file is now "AMS FermentLog.app" (PRODUCT_NAME w
 ## Added in 7.0 (gut-health picks)
 
 `Tests/SpectorTests.swift` (data tests for the rules in `LogicSpector.swift`: the week of live ferments, the choices of "I had some", the salt calculator, the acid reading, the safety verdict, the day-by-day list, format 3). Written separately; the list of its tests is kept in that file.
+
+
+## Added in 7.4 (simpler)
+
+`Tests/Simpler74Tests.swift` — data tests, no screen tests (Apple's run after the push is the safety net):
+- `testGuessKind` — `Logic.guessKind`: a jar named "Savoy kimchi" -> Kimchi; "Sunday kraut" or Cabbage dry-salted -> Sauerkraut; a jar in brine with cucumber -> Pickles; a carrot jar with no hint -> Other.
+- `testStepsForKind` — `Logic.steps(for:)` returns exactly 6 steps per kind, in the order of the spec (Kimchi starts "Salt the leaves", Other ends "Closed the lid").
+- `testRecentOwnStepsLimit` — `Logic.recentOwnSteps` returns at most 3, newest first, no repeats, none of the ready-made words.
+- `testTasteLine` — `Logic.tasteLine`: "Salty" + "Crunchy" -> "Salty, crunchy"; own words come after the taste words; nothing chosen -> own words only.
+- `testLooksDrySalted` — name with kimchi, sauerkraut or kraut (any case) or vegetable Cabbage -> true; "Carrot sticks" -> false.
+- `testFactsParts` — `Logic.factsParts`: "Cabbage", "Chopped", "1200 g", "salt 2.5 % of veg ✓", "19 °C"; empty values left out; no tick outside 2 to 3 %.
+
+No new stored field: no format test change (`currentFormat` stays 4). The step type is only in `UserDefaults` (`stepKind-<jar id>`).

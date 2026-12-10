@@ -22,6 +22,10 @@ struct JarFormScreen: View {
     @State private var aiText = ""
     @State private var aiStatus = ""
     @State private var aiBusy = false
+    /// 7.4: In brine or Dry-salted — decides whether Water or Vegetables (g) sits on top; dry jars are saved without water.
+    @State private var method: SaltMethod = .brine
+    /// 7.4: New jar shows only the few fields on top; the rest folds under "More details". Edit opens it.
+    @State private var showMore = false
 
     private var isEdit: Bool { batchID != nil }
     private var settings: AppSettings { store.data.settings }
@@ -48,7 +52,41 @@ struct JarFormScreen: View {
         Form {
             if !isEdit { startSection }
             Section { basics } header: { SectionHeading("Basics", .jars) }
-            Section { conditions } header: { SectionHeading("Brine and conditions", .jars) }
+            Section {
+                Button { withAnimation { showMore.toggle() } } label: {
+                    HStack {
+                        Text("More details").foregroundStyle(Area.jars.color)
+                        Spacer(minLength: 0)
+                        Image(systemName: showMore ? "chevron.up" : "chevron.down").foregroundStyle(Area.jars.color)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("jar-more-details")
+                if !showMore {
+                    Text("Form, start date, temperature, spices, lid, weight, reminders, photos and notes.")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+            }
+            if showMore { moreSections }
+        }
+        .formStyle(.grouped)
+        .onChange(of: batch.name) { _, _ in guessMethod() }
+        .onChange(of: vegPick) { _, _ in guessMethod() }
+        .tint(Area.jars.color)
+        .alert("Name this template", isPresented: $askTemplate) {
+            TextField("e.g. Classic 2.5% carrots", text: $templateName)
+            Button("Cancel", role: .cancel) {}
+            Button("Save") { saveTemplate() }
+        }
+        .confirmationDialog("Delete this jar?", isPresented: $askDelete, titleVisibility: .visible) {
+            Button("Delete this jar", role: .destructive) { deleteJar() }
+            Button("Keep it", role: .cancel) {}
+        } message: { Text("You can undo it for a few seconds afterwards.") }
+    }
+
+    @ViewBuilder private var moreSections: some View {
+            Section { details } header: { SectionHeading("Details", .jars) }
             Section { spices } header: { SectionHeading("Spices", .jars) }
             Section { equipment } header: { SectionHeading("Equipment", .jars) }
             Section { reminders } header: { SectionHeading("Reminders", .jars) }
@@ -66,18 +104,6 @@ struct JarFormScreen: View {
                         .foregroundStyle(Theme.problem).accessibilityIdentifier("jar-delete")
                 }
             }
-        }
-        .formStyle(.grouped)
-        .tint(Area.jars.color)
-        .alert("Name this template", isPresented: $askTemplate) {
-            TextField("e.g. Classic 2.5% carrots", text: $templateName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { saveTemplate() }
-        }
-        .confirmationDialog("Delete this jar?", isPresented: $askDelete, titleVisibility: .visible) {
-            Button("Delete this jar", role: .destructive) { deleteJar() }
-            Button("Keep it", role: .cancel) {}
-        } message: { Text("You can undo it for a few seconds afterwards.") }
     }
 
     // MARK: Sections
@@ -107,21 +133,19 @@ struct JarFormScreen: View {
         }
     }
 
+    /// 7.4: the few fields on top — name, vegetable, then Vegetables (g) for a dry-salted jar or Water (ml) in brine,
+    /// the salt calculator and the salt.
     @ViewBuilder private var basics: some View {
         TextField("Name, e.g. Spicy carrot #1", text: $batch.name).accessibilityIdentifier("jar-name")
         JarChoicePicker(title: "Vegetable", options: vegOptions, pick: $vegPick, custom: $vegCustom, id: "jar-vegetable")
-        JarChoicePicker(title: "Form", options: formOptions, allowNone: true, pick: $formPick, custom: $formCustom, id: "jar-form")
-        DatePicker("Start date", selection: Binding(
-            get: { Logic.date(fromDay: batch.startDate) ?? Date() },
-            set: { batch.startDate = Logic.isoDay($0) }), displayedComponents: .date)
-            .accessibilityIdentifier("jar-start-date")
-        LoggedByPicker(name: $batch.loggedBy)
-    }
-
-    @ViewBuilder private var conditions: some View {
+        if method == .dry {
+            JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams")
+        } else {
+            JarNumberField(title: "Water (ml)", value: $batch.waterMl, id: "jar-water")
+        }
+        SaltCalculator(batch: $batch, method: $method)
         JarNumberField(title: "Salt (g)", value: $batch.saltGrams, id: "jar-salt")
-        JarNumberField(title: "Water (ml)", value: $batch.waterMl, id: "jar-water")
-        if let v = Logic.computeBrinePercent(salt: batch.saltGrams, water: batch.waterMl) {
+        if method == .brine, let v = Logic.computeBrinePercent(salt: batch.saltGrams, water: batch.waterMl) {
             let ok = Logic.isBrineInRange(v)
             HStack(spacing: 6) {
                 Text("Brine").foregroundStyle(Theme.muted)
@@ -131,8 +155,17 @@ struct JarFormScreen: View {
             }
             .font(.subheadline).accessibilityIdentifier("jar-brine-line")
         }
-        JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams")
-        SaltCalculator(batch: $batch)
+    }
+
+    /// 7.4: the rest of the jar's facts, under More details.
+    @ViewBuilder private var details: some View {
+        JarChoicePicker(title: "Form", options: formOptions, allowNone: true, pick: $formPick, custom: $formCustom, id: "jar-form")
+        DatePicker("Start date", selection: Binding(
+            get: { Logic.date(fromDay: batch.startDate) ?? Date() },
+            set: { batch.startDate = Logic.isoDay($0) }), displayedComponents: .date)
+            .accessibilityIdentifier("jar-start-date")
+        LoggedByPicker(name: $batch.loggedBy)
+        if method == .brine { JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams") }
         JarNumberField(title: "Room temperature (°C)", value: $batch.roomTempC, id: "jar-room-temp")
         JarNumberField(title: "Jar size (ml)", value: $batch.jarSizeMl, id: "jar-size")
     }
@@ -216,6 +249,16 @@ struct JarFormScreen: View {
         }
         if batchID == nil, batch.loggedBy.isEmpty { batch.loggedBy = store.data.settings.activePerson }
         vegPick = batch.vegetable; formPick = batch.form
+        // 7.4: dry when the jar has no water, or (new jar) when its name or vegetable says kimchi, sauerkraut or cabbage.
+        let looksDry = Logic.looksDrySalted(name: batch.name, vegetable: batch.vegetable)
+        method = Logic.saltMethod(batch) == .dry || (!isEdit && looksDry) ? .dry : .brine
+        showMore = isEdit || PictureArgs.has("jarFormMore")
+    }
+
+    /// 7.4: a new jar whose name or vegetable says kimchi, sauerkraut or cabbage turns Dry-salted by itself.
+    private func guessMethod() {
+        guard loaded, !isEdit, Logic.looksDrySalted(name: batch.name, vegetable: vegetable) else { return }
+        method = .dry
     }
 
     private func addSpice() {
@@ -266,6 +309,7 @@ struct JarFormScreen: View {
 
     private func save() {
         var b = batch
+        if method == .dry { b.waterMl = nil }   // 7.4: a dry-salted jar has no water
         b.vegetable = vegetable
         b.form = Logic.resolved(formPick, formCustom)
         b.name = b.name.trimmingCharacters(in: .whitespacesAndNewlines)

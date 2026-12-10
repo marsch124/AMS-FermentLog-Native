@@ -48,16 +48,19 @@ final class ScreenTests: XCTestCase {
         see(app, "serving-sheet", "serving-other")
         app.buttons["Cancel"].firstMatch.tap()
         el(app, "jar-row-b_sample_cabbage").tap()
+        // 7.4: "Is this safe?" lives in the top-bar menu "jar-more".
+        see(app, "jar-more")
+        el(app, "jar-more").tap()
         see(app, "jar-had-some")
         let check = el(app, "jar-safety-check")
-        reveal(app, check); check.tap()
+        XCTAssertTrue(check.waitForExistence(timeout: 8), "missing jar-safety-check"); check.tap()
         see(app, "safety-sheet")
         for id in ["safety-top-film", "safety-smell-sour", "safety-covered-yes"] { el(app, id).tap() }
         see(app, "safety-verdict", "safety-keep")
     }
     func testJarPage() {
         let app = openCabbage()
-        see(app, "jar-edit", "jar-burped", "jar-plan-progress")
+        see(app, "jar-edit", "jar-more", "jar-facts", "jar-log-burped", "jar-plan-progress")
     }
     func testJarForm() {
         let app = openCabbage()
@@ -106,11 +109,11 @@ final class ScreenTests: XCTestCase {
         let v = el(app, "settings-version"); reveal(app, v)
     }
 
-    /// Burped → one new line; tick a plan step → progress changes; two typed lines → two more lines.
+    /// Burped (Log bar) → one new line; tick a plan step → progress changes; two typed lines → two more lines.
     func testCabbageJarFlow() {
         let app = openCabbage()
         let lines = { self.withPrefix(app, "jar-timeline-line-").count }
-        let burp = el(app, "jar-burped"); reveal(app, burp)
+        let burp = el(app, "jar-log-burped"); reveal(app, burp)
         let progress = el(app, "jar-plan-progress").label
         let before = lines()
         burp.tap()
@@ -121,11 +124,14 @@ final class ScreenTests: XCTestCase {
         let step = steps.element(boundBy: 1); reveal(app, step); step.tap()
         XCTAssertTrue(waitFor { self.el(app, "jar-plan-progress").label != progress }, "progress did not change")
 
+        #if os(macOS)
+        // 7.4: the old add box under the Timeline stays on the Mac only.
         let afterTick = lines()   // ticking a step writes a line too
         let text = el(app, "jar-timeline-text"); reveal(app, text); text.tap()
         text.typeText("Pressed it down\nAdded a little brine")
         let add = el(app, "jar-timeline-add"); reveal(app, add); add.tap()
         XCTAssertTrue(waitFor { lines() == afterTick + 2 }, "two lines not added (have \(lines()), was \(afterTick))")
+        #endif
     }
 
     private func waitFor(_ timeout: TimeInterval = 6, _ cond: () -> Bool) -> Bool {

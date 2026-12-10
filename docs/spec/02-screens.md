@@ -1,6 +1,6 @@
 # 02 — Screens
 
-Every screen and sheet, with the exact words on screen and the accessibility identifier of each control (UI tests find things by identifier, never by words). "Part colour": Jars orange, Bakes gold-brown (`A9751C` day / `E0AE4F` night), Recipes purple, Insights teal, Search slate blue, Settings grey-blue; each part has a text colour and a fill colour for its one full-colour button (`Area` in `Theme.swift`). Lists of "ids" use `<id>` for the record's id and `<name>` for a chosen word.
+Every screen and sheet, with the exact words on screen and the accessibility identifier of each control (UI tests find things by identifier, never by words). "Part colour": Jars orange, Bakes gold-brown (`A9751C` day / `E0AE4F` night), Recipes purple, Insights plum (`9C3F74` day / `D27BAA` night), Search slate blue, Settings grey-blue; each part has a text colour and a fill colour for its one full-colour button (`Area` in `Theme.swift`). Lists of "ids" use `<id>` for the record's id and `<name>` for a chosen word.
 
 ## Shell (`RootView.swift`, `AMSFermentLogApp.swift`, `Routes.swift`)
 
@@ -16,7 +16,7 @@ Every screen and sheet, with the exact words on screen and the accessibility ide
 
 Nothing stored or done changes; only how read pages look. Shared pieces in `App/Sources/Look.swift`: `Hero` (head card filled with the part colour, white words), `Tile` and `TileGrid` (small fact tiles: name in small capitals, value under it), `StatTile` (number tile; Success carries a `Ring`), `Ring`, `ProgressLine` (slim line), `BarRow` (slim round bar, figure beside the name), `Segments` (the recipe time ribbon), `StepDot` (numbered circle on a thin line) and `DayHeading` (Timeline day heading).
 
-- **Every read page** (jar, recipe, bake, Insights) opens with a head card in its part's colour (Jars orange, Bakes gold-brown, Recipes purple, Insights teal) with white words. The page behind is lightly tinted with that colour; cards have rounder corners and a soft shadow. Before: plain lists of facts on flat white boxes on beige.
+- **Every read page** (jar, recipe, bake, Insights) opens with a head card in its part's colour (Jars orange, Bakes gold-brown, Recipes purple, Insights plum) with white words. The page behind is lightly tinted with that colour; cards have rounder corners and a soft shadow. Before: plain lists of facts on flat white boxes on beige.
 - **Facts** sit in tiles (name small capitals, value under it), not one line per fact.
 - **Days** are written "Wed 25 Nov" (`Human.day`; the year only when it is not this year). Edit pages and files keep date pickers and ISO days; exports are unchanged.
 - **Switches** Ferments | Bakes (Insights), What I did | Taste test (Timeline) and Jars | Bakes are drawn in the part's colour, not the Mac's own accent colour.
@@ -135,3 +135,15 @@ Pressing and holding the app icon shows four actions, in this order, each with a
 - **Recipe page**: head card tiles Jar, Hands-on, Fermenting, Salt; step pictures; blocks "While it ferments" and "Tips"; button "Send to a friend" opens a card: switches "Show the times", "Show taste tests + pH", "Show my name", buttons "Send as PDF" and "Send as web page", Cancel.
 - **Recipe form**: per step "Add pictures"; editable lists "While it ferments" and "Tips" (add, change, remove, drag to arrange).
 - **Guide**: new parts "Log while you make it" (`guide-part-log`, picture `log`) and "A recipe for a friend" (`guide-part-friend`, picture `friend`); Signs in this app has the new section "Log bar and recipes (7.3)".
+
+
+## Simpler (7.4; identifiers: see code)
+
+- **Send to a friend card**: third button "Send a link" beside "Send as PDF" and "Send as web page". While it works the button shows progress; on failure a red line says why (not signed in to iCloud, took too long) and the PDF button still works.
+- **Step sheet**: at the top a row of four chips Kimchi, Sauerkraut, Pickles, Other (chosen = coloured outline); below, the 6 ready-made steps of that type; "Your last steps" shows up to 3 (was 6); then the text box, pictures, Cancel, Save.
+- **Taste sheet**: a wrapping row of six chips Salty, Sour, Crunchy, Soft, Fizzy, Ready (several can be chosen, chosen = coloured outline), then the text box "own words", pH, pictures, Cancel, Save. Save is on when a word, text, pH or picture is given.
+- **Jar page (iPhone and iPad)**: the add box under the Timeline (What I did / Taste test switch, When, text box, Add pictures, Take a picture, Add, Add by voice) is gone; the Log bar is the only way. The Mac keeps the box. Tap a line to change its time, as before.
+- **Jar page, shorter**: no Burp block; Safety block only when the newest taste test with a pH exists; "Day by day" is a folded row (tap to open); one facts line replaces the 8 tiles (Vegetable, Form, Salt, Vegetables, Room, Lid, Weight, Logged by); no 4 buttons at the bottom. Top bar: Edit and a "More" menu: I had some of this jar, Is this safe?, Duplicate, Share, Make a recipe, AI tips (key needed).
+- **Recipe page head card**: 3 buttons: "Start a jar from this recipe" (sourdough: "Log a bake from this recipe"), "Send to a friend", "More" (Duplicate, Share as text, Log a bake for non-sourdough recipes that had it, Improve with AI with a key). Before: 4 to 6 buttons.
+- **New jar**: on top Name, Vegetable, then Vegetables (g) (dry-salted) or Water (ml) (in brine), the salt calculator, Salt (g). A folded section "More details" holds Form, Start date, Logged by, Room temperature, Jar size, Spices, Equipment, Reminders, Photos and notes, Save as a template. Edit jar opens with More details open.
+- **Guide**: How it works parts changed: Starting a jar, Salt calculator, A jar's page, Day by day, Is this jar safe?, The burp alarm, Recipes, Log while you make it, A recipe for a friend, Live ferments, Insights. Signs in this app is 14 lines (was 44).

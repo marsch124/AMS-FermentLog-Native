@@ -77,24 +77,32 @@ struct RecipeDetailScreen: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-start-jar")
             }
-            if r.category != "Vegetable ferment" {
+            if r.category == "Sourdough" {
                 Button("Log a bake from this recipe") { bakeDraft = RecipeText.bakeDraft(from: r); showBake = true }
-                    .buttonStyle(r.category == "Sourdough" ? AnyButtonStyle(PrimaryButtonStyle(area: .recipes)) : AnyButtonStyle(QuietButtonStyle(area: .recipes)))
-                    .accessibilityIdentifier("recipe-log-bake")
+                    .buttonStyle(PrimaryButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-log-bake")
             }
-            Button("Duplicate") {
-                let d = Logic.duplicateRecipe(r); store.save(d)
-                NotificationCenter.default.post(name: .openRoute, object: Route.recipe(d.id))
-            }
-            .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-duplicate")
-            Button("Send to a friend") { showSend = true }   // 7.3: PDF or web page
+            Button("Send to a friend") { showSend = true }   // 7.3: PDF or web page; 7.4: or a link
                 .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-send")
-            ShareLink(item: RecipeText.summary(r), subject: Text(r.title)) { Text("Share as text") }
-                .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-share")
-            if AI.hasKey {
-                Button("Improve with AI") { showImprove = true }
-                    .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-improve-ai")
+            Menu {   // 7.4: the less-used actions in one menu
+                if r.category != "Vegetable ferment" && r.category != "Sourdough" {
+                    Button("Log a bake from this recipe") { bakeDraft = RecipeText.bakeDraft(from: r); showBake = true }
+                        .accessibilityIdentifier("recipe-log-bake")
+                }
+                Button("Duplicate") {
+                    let d = Logic.duplicateRecipe(r); store.save(d)
+                    NotificationCenter.default.post(name: .openRoute, object: Route.recipe(d.id))
+                }
+                .accessibilityIdentifier("recipe-duplicate")
+                ShareLink(item: RecipeText.summary(r), subject: Text(r.title)) { Text("Share as text") }
+                    .accessibilityIdentifier("recipe-share")
+                if AI.hasKey {
+                    Button("Improve with AI") { showImprove = true }.accessibilityIdentifier("recipe-improve-ai")
+                }
+            } label: {
+                Text("More")
             }
+            .menuStyle(.button).buttonStyle(QuietButtonStyle(area: .recipes))
+            .accessibilityIdentifier("recipe-more")
         }
         if r.category != "Sourdough" {
             Text("The jar gets this recipe's steps as a list to tick off \u{2014} each tick is written into the jar's Timeline with the time.")

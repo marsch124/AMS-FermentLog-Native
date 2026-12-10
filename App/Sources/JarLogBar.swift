@@ -8,13 +8,13 @@ extension Logic {
                               "Packed the jar", "Weighed down", "Topped up brine", "Closed the lid"]
 
     /// His own last steps from every jar (newest first, no burps, none of the built-in ones, each once), at most `limit`.
-    static func recentOwnSteps(_ batches: [Batch], limit: Int = 6) -> [String] {
+    static func recentOwnSteps(_ batches: [Batch], limit: Int = 3) -> [String] {
         let all = batches.filter { !$0.isRemoved }.flatMap { b in b.steps.filter { $0.kind != "burp" } }
             .sorted { ($0.date, $0.time) > ($1.date, $1.time) }
         var out: [String] = []
         for s in all {
             let t = s.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !t.isEmpty, t.count <= 40, !t.contains("\n"), !QUICK_STEPS.contains(t), !out.contains(t) else { continue }
+            guard !t.isEmpty, t.count <= 40, !t.contains("\n"), !allBuiltInSteps.contains(t), !out.contains(t) else { continue }
             out.append(t)
             if out.count == limit { break }
         }
@@ -137,26 +137,52 @@ struct JarLogSheet: View {
     @State private var text = ""
     @State private var photos: [String] = []
     @State private var ph: Double?
+    @State private var tasteWords: Set<String> = []
+    @State private var stepKind: Logic.FermentKind?
     @FocusState private var typing: Bool
 
-    private var canSave: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !photos.isEmpty || (kind == .taste && ph != nil) }
+    private var canSave: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !photos.isEmpty || !tasteWords.isEmpty || (kind == .taste && ph != nil) }
+
+    /// 7.4: the kind chosen in this sheet, remembered per jar on this device; else guessed from the jar.
+    private var kindNow: Logic.FermentKind {
+        stepKind ?? UserDefaults.standard.string(forKey: "stepKind-\(batch.id)").flatMap(Logic.FermentKind.init(rawValue:)) ?? Logic.guessKind(batch)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.gap) {
                     if kind == .did {
+                        FlowLayout(spacing: 6) {   // 7.4: the steps that fit this jar — pick the kind, the steps follow
+                            ForEach(Logic.FermentKind.allCases) { k in
+                                ChoiceChip(title: k.title, on: k == kindNow, area: .jars) {
+                                    stepKind = k
+                                    UserDefaults.standard.set(k.rawValue, forKey: "stepKind-\(batch.id)")
+                                }
+                                .accessibilityIdentifier("jar-log-kind-\(k.rawValue)")
+                            }
+                        }
                         Text("Tap what you just did — it is logged at once.").font(.subheadline).foregroundStyle(Theme.muted)
                         FlowLayout(spacing: Theme.tight) {
-                            ForEach(Logic.QUICK_STEPS + Logic.recentOwnSteps(store.data.batches), id: \.self) { s in
+                            ForEach(Logic.steps(for: kindNow) + Logic.recentOwnSteps(store.data.batches), id: \.self) { s in
                                 Button(s) { log(s, photos: []) }
                                     .buttonStyle(QuietButtonStyle(area: .jars))
                                     .accessibilityIdentifier("jar-log-quick-\(s)")
                             }
                         }
                         Text("Or in your own words").font(.subheadline.weight(.semibold)).foregroundStyle(Area.jars.color).padding(.top, Theme.tight)
+                    } else {
+                        Text("Tap how it is — then Save.").font(.subheadline).foregroundStyle(Theme.muted)
+                        FlowLayout(spacing: Theme.tight) {   // 7.4: one-tap taste words
+                            ForEach(Logic.TASTE_WORDS, id: \.self) { w in
+                                ChoiceChip(title: w, on: tasteWords.contains(w), area: .jars) {
+                                    if tasteWords.contains(w) { tasteWords.remove(w) } else { tasteWords.insert(w) }
+                                }
+                                .accessibilityIdentifier("jar-log-taste-\(w)")
+                            }
+                        }
                     }
-                    TextField(kind == .did ? "What did you do? The keyboard's microphone works too." : "How does it taste, smell and look?",
+                    TextField(kind == .did ? "What did you do? The keyboard's microphone works too." : "Your own words (optional)",
                               text: $text, axis: .vertical)
                         .lineLimit(2...6).fieldBox().focused($typing)
                         .accessibilityIdentifier("jar-log-text")
@@ -180,7 +206,7 @@ struct JarLogSheet: View {
                     Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("jar-log-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { log(text, photos: photos) }
+                    Button("Save") { log(kind == .taste ? Logic.tasteLine(words: tasteWords, own: text) : text, photos: photos) }
                         .buttonStyle(.borderedProminent).tint(Area.jars.color)
                         .disabled(!canSave).accessibilityIdentifier("jar-log-save")
                 }

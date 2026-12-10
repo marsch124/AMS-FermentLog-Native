@@ -8,6 +8,12 @@ struct JarDetailScreen: View {
     @State private var viewing: Int? = PictureArgs.has("openViewer") ? 0 : nil   // pictures: opens the head picture large
     /// 6.9: the Taste test action opens this jar scrolled to its Timeline.
     @MainActor static var scrollToTimeline: String?
+    /// 7.4: the More menu's targets.
+    @State private var recipeDraft: Recipe?
+    @State private var openRecipe = false
+    @State private var askTips = false
+    @State private var checkingSafety = false
+    @State private var showDayByDay = false
 
     var body: some View {
         if let b = store.data.batch(batchID) {
@@ -26,15 +32,13 @@ struct JarDetailScreen: View {
                 hero(b, status)
                 if !b.photos.isEmpty { PhotoStrip(names: .constant(b.photos), editable: false, area: .jars) }
                 facts(b)
-                if status != .done { JarServingButton(batch: b) }
-                if Logic.photoFlip(b).count >= 2 { DayByDayBlock(batch: b) }
-                if status == .fermenting { JarBurpBlock(batch: b) }
+                if Logic.photoFlip(b).count >= 2 { dayByDay(b) }
                 if !b.plan.isEmpty { JarPlanBlock(batch: b) }
                 JarTimelineBlock(batch: b).id("timeline")
-                if status != .done { JarSafetyBlock(batch: b) }
+                if status != .done, Logic.latestPH(b) != nil { JarSafetyBlock(batch: b) }   // 7.4: only once there is a pH
                 if status == .fermenting { fridgeButton(b) }
                 JarOutcomeBlock(batch: b)
-                JarActionsBlock(batch: b)
+                JarTipsBlock(batch: b, ask: $askTips)
             }
             .page(.jars)
         }
@@ -49,11 +53,16 @@ struct JarDetailScreen: View {
         .onDisappear { keepAwake(false) }
         .backdrop(.jars)
         .photoViewer(viewer.map { store.photoURL($0.name) }, start: $viewing, captions: viewer.map(\.caption))
+        .sheet(isPresented: $checkingSafety) { SafetyCheckSheet(batch: b) }
+        .navigationDestination(isPresented: $openRecipe) {
+            if let d = recipeDraft { RecipeFormScreen(recipeID: nil, draft: d) }
+        }
         .navigationTitle(b.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
+            ToolbarItem(placement: .primaryAction) { moreMenu(b, status) }
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink(value: Route.jarEdit(b.id)) { Text("Edit") }.accessibilityIdentifier("jar-edit")
             }
@@ -134,22 +143,19 @@ struct JarDetailScreen: View {
         return "Taste test \(Human.day(due))" + (Human.fromNow(due).map { " \u{00b7} \($0)" } ?? "")
     }
 
-    /// The facts as small tiles (only those that are filled in), then the spices and the notes.
+    /// 7.4: the facts as one line (vegetable · form · weight · salt · room); a green tick = salt in the 2–3 % sweet spot.
+    /// Lid, weight and who logged it are in Edit. Then the spices and the notes.
     @ViewBuilder private func facts(_ b: Batch) -> some View {
-        let brine = Logic.computeBrinePercent(salt: b.saltGrams, water: b.waterMl)
-        let dry = brine == nil ? Logic.saltPercentOfVeg(salt: b.saltGrams, veg: b.vegGrams) : nil
-        let count = [!b.vegetable.isEmpty, !b.form.isEmpty, brine != nil, dry != nil, b.vegGrams != nil, b.roomTempC != nil, !b.lidType.isEmpty, !b.weightType.isEmpty, !b.loggedBy.isEmpty].filter { $0 }.count
-        // Seven tiles stand 4 + 3 on a wide page, so none is left alone on a third row; an iPhone keeps three across.
-        TileGrid(columns: count > 6 ? 4 : 3, compact: 3) {
-            if !b.vegetable.isEmpty { Tile(label: "Vegetable", value: b.vegetable) }
-            if !b.form.isEmpty { Tile(label: "Form", value: b.form) }
-            if brine != nil { Tile(label: "Brine", value: JarStyle.brineText(b), valueColor: Logic.isBrineInRange(brine) ? Theme.ok : nil) }
-            if let d = dry { Tile(label: "Salt", value: String(format: "%.1f%% of veg", d), valueColor: Logic.isBrineInRange(d) ? Theme.ok : nil) }
-            if let v = b.vegGrams { Tile(label: "Vegetables", value: String(format: "%g g", v)) }
-            if let t = b.roomTempC { Tile(label: "Room", value: String(format: "%g °C", t)) }
-            if !b.lidType.isEmpty { Tile(label: "Lid", value: b.lidType) }
-            if !b.weightType.isEmpty { Tile(label: "Weight", value: b.weightType) }
-            if !b.loggedBy.isEmpty { Tile(label: "Logged by", value: b.loggedBy) }
+        let parts = Logic.factsParts(b)
+        if !parts.isEmpty {
+            parts.enumerated().reduce(Text("")) { line, p in
+                let sep = p.offset == 0 ? Text("") : Text(" \u{00b7} ").foregroundColor(Theme.muted)
+                let part = Text(p.element.text) + (p.element.good ? Text(" ✓").foregroundColor(Theme.ok) : Text(""))
+                return line + sep + part
+            }
+            .font(.subheadline.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("jar-facts")
         }
         if !b.additions.isEmpty {
             FlowLayout(spacing: 4) { ForEach(b.additions, id: \.self) { Tag(text: $0, color: Theme.muted) } }
@@ -159,6 +165,53 @@ struct JarDetailScreen: View {
                 Text(b.notes).font(.subheadline).accessibilityIdentifier("jar-notes")
             }
         }
+    }
+
+    /// 7.4: Day by day folded — one row; tap it to open the pictures.
+    @ViewBuilder private func dayByDay(_ b: Batch) -> some View {
+        Button { withAnimation { showDayByDay.toggle() } } label: {
+            HStack {
+                Text("Day by day").font(.headline).foregroundStyle(Area.jars.color)
+                Text("\(Logic.photoFlip(b).count) pictures").font(.subheadline).foregroundStyle(Theme.muted)
+                Spacer(minLength: 0)
+                Image(systemName: showDayByDay ? "chevron.up" : "chevron.down").foregroundStyle(Area.jars.color)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("jar-daybyday-fold")
+        if showDayByDay { DayByDayBlock(batch: b) }
+    }
+
+    /// 7.4: the less-used actions in one menu next to Edit.
+    private func moreMenu(_ b: Batch, _ status: JarStatus) -> some View {
+        Menu {
+            if status != .done {
+                Button("I had some of this jar") {
+                    let s = Logic.serving(food: b.title, batchID: b.id, at: Date(), loggedBy: store.data.settings.activePerson)
+                    store.save(s)
+                    store.showToast("Logged: \(b.title) at \(s.time)", undo: { store.remove(serving: s.id) })
+                }
+                .accessibilityIdentifier("jar-had-some")
+                Button("Is this safe?") { checkingSafety = true }.accessibilityIdentifier("jar-safety-check")
+            }
+            if Logic.timelineEntries(b).contains(where: { $0.kind == .did && !$0.isBurp }) {
+                Button("Make a recipe") { recipeDraft = Logic.friendRecipe(from: b, now: Date()); openRecipe = true }
+                    .accessibilityIdentifier("jar-steps-to-recipe")
+            }
+            Button("Duplicate") {
+                let dup = Logic.duplicateBatch(b)
+                store.save(dup)
+                NotificationCenter.default.post(name: .openRoute, object: Route.jar(dup.id))
+            }
+            .accessibilityIdentifier("jar-duplicate")
+            ShareLink(item: JarSummary.text(b), subject: Text("FermentLog jar")) { Text("Share") }
+                .accessibilityIdentifier("jar-share")
+            if AI.hasKey { Button("AI tips") { askTips = true }.accessibilityIdentifier("jar-ai-tips") }
+        } label: {
+            Text("More")
+        }
+        .accessibilityIdentifier("jar-more")
     }
 
     private func fridgeButton(_ b: Batch) -> some View {

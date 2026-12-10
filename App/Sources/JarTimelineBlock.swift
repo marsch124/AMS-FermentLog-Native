@@ -40,6 +40,7 @@ struct JarTimelineBlock: View {
                     }
                 }
             }
+            #if os(macOS)   // 7.4: iPhone and iPad add lines with the Log bar only
             Divider()
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { kindSwitch; whenPicker; Spacer(minLength: 0) }
@@ -61,6 +62,7 @@ struct JarTimelineBlock: View {
                  : "A taste test also moves the next taste-test reminder. A picture alone is fine too.")
                 .font(.caption).foregroundStyle(Theme.muted)
             if kind == .taste && AI.hasKey { voice }
+            #endif
         }
         .sheet(item: $editing) { e in JarLineEditor(batch: batch, entry: e) }
         .photoViewer(story.map { store.photoURL($0.name) }, start: $viewing, captions: story.map(\.caption))

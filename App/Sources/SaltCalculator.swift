@@ -4,7 +4,8 @@ import SwiftUI
 /// jar's brine figure). Dry-salted: % of the vegetables' weight. "Use 20.4 g" fills Salt (g).
 struct SaltCalculator: View {
     @Binding var batch: Batch
-    @State private var method: SaltMethod = .brine
+    /// 7.4: owned by the form, which shows Water or Vegetables (g) on top to match.
+    @Binding var method: SaltMethod
     @State private var strength: Double = 2
 
     var body: some View {
@@ -35,7 +36,7 @@ struct SaltCalculator: View {
             }
             Text(method == .brine
                  ? "Of the brine: uses Water (ml) above. 2–3 % suits most vegetables; cucumbers stay crisper at 3.5 %."
-                 : "Of the vegetables’ weight, for sauerkraut and kimchi: weigh them below. 2 % is the classic.")
+                 : "Of the vegetables’ weight, for sauerkraut and kimchi: weigh them above. 2 % is the classic.")
                 .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Theme.gap) {
                 if let need {
@@ -52,7 +53,6 @@ struct SaltCalculator: View {
             }
         }
         .padding(.vertical, 2)
-        .onAppear { method = Logic.saltMethod(batch) == .dry && batch.vegGrams != nil ? .dry : .brine }
     }
 
     static func percent(_ p: Double) -> String { String(format: "%g %%", p) }

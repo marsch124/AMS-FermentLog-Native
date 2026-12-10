@@ -74,6 +74,26 @@ struct ChipPicker: View {
     }
 }
 
+/// 7.4: one chip that toggles (taste words, step kinds) — the same look as ChipPicker, a bit bigger for wet hands.
+struct ChoiceChip: View {
+    let title: String
+    let on: Bool
+    var area: Area = .jars
+    let action: () -> Void
+    var body: some View {
+        let c = area.color
+        Button(action: action) {
+            Text(title).font(.body.weight(on ? .semibold : .regular))
+                .foregroundStyle(on ? c : Theme.ink)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(on ? c.opacity(0.16) : Theme.surface2, in: Capsule())
+                .overlay(Capsule().stroke(on ? c : .clear, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
 /// Lays its children out left to right and wraps them.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6

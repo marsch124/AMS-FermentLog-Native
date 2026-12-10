@@ -1,0 +1,20 @@
+New: make a jar with wet hands, then send its recipe to a friend.
+
+iPhone and iPad:
+1. Open a jar that is fermenting. At the bottom is a Log bar: Picture, Step, Taste, Burped.
+2. Tap Picture, take a photo. A Timeline line appears at once with the time. Write a step, then take a picture within 10 minutes: it joins that step.
+3. Tap Step. Tap Salted and Packed the jar, add words with the keyboard microphone, Save. Your last steps from other jars show as buttons too.
+4. Tap Taste, write words and a pH, add a picture, Save. Tap Burped: a burp line and sound.
+5. New lines now carry the time you pressed Add or Save, not the time the page opened.
+6. On the jar's first day the screen stays on. Settings > "Keep the screen on while making a jar" turns it off.
+7. New jar: each chosen spice has an amount box (40 g, 1 tsp).
+8. On the jar page tap Make a recipe. Check the ingredients with amounts, steps with pictures and times, While it ferments and Tips. Change something, Save.
+9. On the recipe page tap Send to a friend. Try the three switches, then Send as PDF (opens the share sheet, A4) and Send as web page (send it to yourself, open in Safari: pictures inside, no app).
+10. Update all your devices: one still on 7.2.1 says "Update this device first".
+
+Mac:
+1. The Log bar is the same; Picture lets you choose pictures from Photos instead of the camera.
+2. Try Step, Taste and Burped, then Make a recipe and Send to a friend (PDF and web page through the share menu, for example AirDrop or Mail).
+3. Escape closes a sheet without saving.
+
+Please tell me if a time looks wrong, a picture lands on the wrong line, or the PDF or web page misses anything.

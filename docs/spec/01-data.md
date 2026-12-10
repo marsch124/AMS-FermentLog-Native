@@ -43,7 +43,7 @@ Every type decodes tolerantly: a missing key takes its default, an unknown key i
 
 ### Recipe
 
-`id` ("r_…"), `title`, `category` (default "Sourdough"; "Other" when missing in a file), `description`, `photos`, `ingredients` [String], `equipment` [String], `activeTime`, `totalTime`, `steps` [RecipeStep], `storage`, `createdAt`, `modifiedAt`, `deletedAt`. **RecipeStep**: `id`, `title`, `detail`, `time`.
+`id` ("r_…"), `title`, `category` (default "Sourdough"; "Other" when missing in a file), `description`, `photos`, `ingredients` [String], `equipment` [String], `activeTime`, `totalTime`, `steps` [RecipeStep], `storage`, `createdAt`, `modifiedAt`, `deletedAt`. **RecipeStep**: `id`, `title`, `detail`, `time`, and since 7.3 `photos` [String] (file names in `Photos/`; a step with no key reads as empty). Since 7.3 Recipe also has `makes` (String, e.g. "1 jar, 750 ml"), `salt` (String, e.g. "2.0 %"), `whileFermenting` [WhileItem] (each: `id`, `text`, `kind` "did" or "taste"), `tips` [String] and `fromJarID` (the jar it was made from; "" when written by hand). A recipe missing these keys reads as empty values.
 
 ### Bake
 
@@ -55,7 +55,7 @@ Every type decodes tolerantly: a missing key takes its default, an unknown key i
 
 ### AppSettings (one record, shared by all devices)
 
-`people` [String], `activePerson`, `customVegetables`, `customForms`, `customSpices` (his own, remembered beside the built-in ones), `burpMorning` ("08:00"), `burpEvening` ("20:00"), `backupCadenceDays` (30) and `lastBackupAt` (both kept in the file for compatibility, no longer used by any screen; `lastBackupAt` is still stamped when a file is exported), `modifiedAt`.
+`people` [String], `activePerson`, `customVegetables`, `customForms`, `keepScreenOn` (7.3, default true: "Keep the screen on while making a jar"), `customSpices` (his own, remembered beside the built-in ones), `burpMorning` ("08:00"), `burpEvening` ("20:00"), `backupCadenceDays` (30) and `lastBackupAt` (both kept in the file for compatibility, no longer used by any screen; `lastBackupAt` is still stamped when a file is exported), `modifiedAt`.
 
 ## Merge rule
 
@@ -75,9 +75,13 @@ Every `Store` change goes through `upsert` (sets `modifiedAt` = now) or `tombsto
 
 Removing a record sets `deletedAt` and `modifiedAt` = now and keeps the record; screens use only the `live…` lists. The tombstone merges like any change, so the removal reaches the other devices. Undo (the bar after a removal) clears `deletedAt`. At every `load()`, records whose `deletedAt` is older than 30 days are dropped for good, and picture files no longer used by any record are deleted from `Photos/` (not from `Safety copies/Photos/`). `Store.photoFiles(in:)` lists the files the data still points at (jars, recipes, bakes).
 
+### Spice amounts (7.3)
+
+`Batch.additionAmounts`: a dictionary spice name → amount text ("40 g", "1 tsp"); a spice with no entry has no amount; a name no longer in `additions` is ignored. Missing key = empty.
+
 ## The format number
 
-`AppData.currentFormat` = 3 (1 = the first native format, 6.0 to 6.6; 2 since 6.7, because Step and CheckIn gained `photos`; 3 since 7.0, because of `AppData.servings`, `CheckIn.ph` and `Batch.vegGrams`). A device still on 6.9 (format 2) sees format 3 as newer and shows "Update this device first" (so the iPhone, iPad and Mac all need 7.0); a device still on 6.6 sees format 2 as newer and shows "Update this device first"; files of format 1 read in fine (lines without pictures). Rule: raise it by one in every version that adds a stored field to anything in `AppData`. A device with `data.format > currentFormat` (`Store.needsUpdate`) shows the red bar "Update this device first" and the same words in Settings › iCloud, never writes the file, writes no safety copies (`writeCopy` returns false), and has Restore, Import, "Make a safety copy now", the people list and "Your lists" switched off. A web backup is not subject to this; an own backup file with a higher format is refused with "A newer FermentLog made this backup. Update this device first."
+`AppData.currentFormat` = 3 (1 = the first native format, 6.0 to 6.6; 2 since 6.7, because Step and CheckIn gained `photos`; 3 since 7.0, because of `AppData.servings`, `CheckIn.ph` and `Batch.vegGrams`). Format 4 since 7.3 (new fields `RecipeStep.photos`, `Recipe.makes/salt/whileFermenting/tips/fromJarID`, `Batch.additionAmounts`, and the setting `keepScreenOn`): a device still on 7.2.1 sees format 4 as newer and shows "Update this device first", so the iPhone, iPad and Mac all need 7.3. `currentFormat` is now 4. A device still on 6.9 (format 2) sees format 3 as newer and shows "Update this device first" (so the iPhone, iPad and Mac all need 7.0); a device still on 6.6 sees format 2 as newer and shows "Update this device first"; files of format 1 read in fine (lines without pictures). Rule: raise it by one in every version that adds a stored field to anything in `AppData`. A device with `data.format > currentFormat` (`Store.needsUpdate`) shows the red bar "Update this device first" and the same words in Settings › iCloud, never writes the file, writes no safety copies (`writeCopy` returns false), and has Restore, Import, "Make a safety copy now", the people list and "Your lists" switched off. A web backup is not subject to this; an own backup file with a higher format is refused with "A newer FermentLog made this backup. Update this device first."
 
 ## Safety copies
 

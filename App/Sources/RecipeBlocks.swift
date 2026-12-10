@@ -2,7 +2,11 @@ import SwiftUI
 
 /// Ingredients, equipment, the numbered method and storage notes of a recipe (read only).
 struct RecipeBlocks: View {
+    @EnvironmentObject var store: Store
     let recipe: Recipe
+    /// 7.3: every step picture, in order, for the large viewer.
+    @State private var viewing: Int?
+    private var stepPhotos: [String] { recipe.steps.flatMap(\.photos) }
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var wide: Bool { sizeClass == .regular }
@@ -21,6 +25,36 @@ struct RecipeBlocks: View {
                         stepRow(i, s, last: i == recipe.steps.count - 1)
                     }
                 }
+            }
+        }
+        .photoViewer(stepPhotos.map { store.photoURL($0) }, start: $viewing)
+        if !recipe.whileFermenting.isEmpty {   // 7.3
+            Block(title: "While it ferments", area: .recipes) {
+                VStack(alignment: .leading, spacing: Theme.tight) {
+                    ForEach(Array(recipe.whileFermenting.enumerated()), id: \.offset) { _, line in
+                        HStack(alignment: .firstTextBaseline, spacing: Theme.gap) {
+                            let taste = line.contains("“") || line.contains("pH")
+                            Circle().fill(taste ? Color.clear : Area.recipes.color)
+                                .overlay(Circle().stroke(taste ? Theme.ok : Area.recipes.color, lineWidth: 2))
+                                .frame(width: 9, height: 9)
+                            Text(line).font(.subheadline)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("recipe-while-fermenting-block")
+            }
+        }
+        if !recipe.tips.isEmpty {
+            Block(title: "Tips", area: .recipes) {
+                VStack(alignment: .leading, spacing: Theme.tight) {
+                    ForEach(Array(recipe.tips.enumerated()), id: \.offset) { _, t in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("•").foregroundStyle(Area.recipes.color)
+                            Text(t).font(.subheadline)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("recipe-tips-block")
             }
         }
         if !recipe.storage.isEmpty {
@@ -57,10 +91,30 @@ struct RecipeBlocks: View {
                     if !s.time.isEmpty { Tag(text: s.time, color: Area.recipes.color) }
                 }
                 if !s.detail.isEmpty { Text(s.detail).font(.subheadline).foregroundStyle(Theme.muted) }
+                if !s.photos.isEmpty { stepPictures(s) }
             }
             .padding(.bottom, last ? 0 : Theme.gap)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// 7.3: a step's pictures, tap = large (all step pictures in order).
+    private func stepPictures(_ s: RecipeStep) -> some View {
+        let before = recipe.steps.prefix { $0.id != s.id }.reduce(0) { $0 + $1.photos.count }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.tight) {
+                ForEach(Array(s.photos.enumerated()), id: \.offset) { i, name in
+                    Button { viewing = before + i } label: {
+                        PhotoImage(url: store.photoURL(name)).frame(width: 96, height: 96)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Picture \(i + 1) of this step — see it large")
+                    .accessibilityIdentifier("recipe-step-photo-\(s.id)-\(i)")
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 
     @ViewBuilder private func ingredients(_ items: [String]) -> some View {

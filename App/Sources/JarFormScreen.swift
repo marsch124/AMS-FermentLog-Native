@@ -144,6 +144,18 @@ struct JarFormScreen: View {
             Button("Add", action: addSpice).buttonStyle(QuietButtonStyle(area: .jars))
                 .disabled(newSpice.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("jar-spice-add")
         }
+        // 7.3: how much of each chosen spice — it goes into the recipe made from this jar.
+        ForEach(batch.additions, id: \.self) { a in
+            HStack {
+                Text(a)
+                Spacer(minLength: Theme.gap)
+                TextField("Amount, e.g. 40 g", text: Binding(
+                    get: { batch.additionAmounts[a] ?? "" },
+                    set: { batch.additionAmounts[a] = $0.isEmpty ? nil : $0 }))
+                    .multilineTextAlignment(.trailing).frame(maxWidth: 180)
+                    .accessibilityIdentifier("jar-spice-amount-\(a)")
+            }
+        }
     }
 
     @ViewBuilder private var equipment: some View {

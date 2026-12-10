@@ -46,6 +46,10 @@ RAW = {
     "safecheck": f"-part:jars -open:jar:{CAB} -sheetSafety",
     "flip":      f"-lineSamplePhotos -part:jars -open:jar:{CAB} -scrollDown:330",
     "serving":   "-part:jars -sheetServing",
+    # 7.3
+    "logbar":    f"-lineSamplePhotos -part:jars -open:jar:{CAB}",
+    "friend":    "-lineSamplePhotos -friendRecipe -part:recipes -open:recipe:r_sample_friend",
+    "friend2":   "-lineSamplePhotos -friendRecipe -part:recipes -open:recipe:r_sample_friend -scrollDown:700",
 }
 
 # name: (raw name, cut-out in points of the whole screen: left, top, right, bottom). A phone screen is 393 x 852 points.
@@ -73,6 +77,9 @@ CUTS = {
     "jarsafety":   ("jarsafety", (0, 380, 393, 530)),
     "safecheck":   ("safecheck", (0, 130, 393, 735)),
     "flip":        ("flip", (0, 150, 393, 515)),
+    # 7.3
+    "log":         ("logbar", (0, 620, 393, 790)),
+    "friend":      ("friend", (0, 60, 393, 770)),
 }
 
 

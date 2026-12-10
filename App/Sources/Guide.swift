@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.2.1"
+    static let appVersion = "7.3"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,23 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.3 (build 18)", date: "10 Dec 2026", lines: [
+            "New: a Log bar at the bottom of a jar\u{2019}s page, for jars that are not done yet. Before: you scrolled down to the Timeline and filled in the add form with wet hands. Now: four buttons stay at the bottom, each a big orange button with its word: Picture (camera), Step (list), Taste (drop) and Burped (bubbles).",
+            "New: Picture. On the iPhone and iPad it opens the camera; on the Mac you choose pictures. The picture becomes a Timeline line at once, with the time. When you wrote a step less than 10 minutes before, the picture joins that step instead of making a new line.",
+            "New: Step. A sheet with one-tap buttons: Weighed, Cut, Salted, Massaged, Rested, Rinsed, Made the paste, Mixed, Packed the jar, Weighed down, Topped up brine and Closed the lid, plus your own last 6 steps from other jars. Below them a box for your own words (the keyboard microphone works), optional pictures, and Save.",
+            "New: Taste. A sheet with a box for words, a pH box and pictures; Save writes a taste test on the Timeline. Burped does the same as the Burped button on the jar page.",
+            "Changed: the time of a new Timeline line is now the moment you press Add or Save. Before: the moment the page was opened, unless you changed it, so a long session wrote old times. Now: the time is right, and you can still change it with When.",
+            "New: the screen stays on while a jar\u{2019}s page is open on the jar\u{2019}s first day, so it does not go dark in your hands. Settings has a new switch, \u{201C}Keep the screen on while making a jar\u{201D}, on to begin with.",
+            "New: spices get amounts. Before: a spice was only a chip. Now: in the jar form each chosen spice has an amount box, for example \u{201C}40 g\u{201D} or \u{201C}1 tsp\u{201D}.",
+            "Changed: on a jar\u{2019}s page the button \u{201C}Save steps as a recipe\u{201D} is now \u{201C}Make a recipe\u{201D}. Before: it copied only the steps. Now: it builds the whole recipe from the jar: a cover picture (the jar\u{2019}s newest picture), ingredients with amounts (vegetable weight, salt with its percentage, water, each spice), equipment, each step with its pictures and the time it took (minutes to the next step on the same day, \u{201C}Day 3\u{201D} for later steps), hands-on time, days fermenting, jar size and salt percentage.",
+            "New: the made recipe also holds \u{201C}While it ferments\u{201D} (burps, every taste test with its words and pH, the day it went into the fridge) and Tips (room warmth, the weight, burping for plain lids, the jar\u{2019}s notes). It opens in the recipe form so you can change anything; Save keeps it in Recipes.",
+            "New: the recipe page shows each step\u{2019}s pictures (tap one to see it large), the blocks \u{201C}While it ferments\u{201D} and Tips, and the facts Makes, Hands-on, Fermenting and Salt.",
+            "New: \u{201C}Send to a friend\u{201D} on the recipe page. A card with three switches (Show the times, Show taste tests + pH, Show my name) and two buttons: Send as PDF (A4, prints well) and Send as web page (one file with the pictures inside; it opens in Safari on her phone, no app needed). It uses the share sheet, so Messages, Mail and AirDrop all work.",
+            "New: in the recipe form each step can get pictures, and Tips and While it ferments are lists you can edit.",
+            "New: data format 4, because recipes and jars hold new fields. A device still on 7.2.1 shows \u{201C}Update this device first\u{201D}; update the iPhone, iPad and Mac to 7.3. Older jars and recipes read in as before.",
+            "New: How it works has two new parts, \u{201C}Log while you make it\u{201D} and \u{201C}A recipe for a friend\u{201D}, and Signs in this app explains the Log bar buttons and the marks in While it ferments.",
+            "Nothing else changes. Your jars, recipes and settings are untouched.",
+        ]),
         Release(version: "7.2.1 (build 17)", date: "8 Dec 2026", lines: [
             "New: How it works starts with a line, \u{201C}Course: learn it with a practice screen\u{201D}, that opens this app\u{2019}s course in the browser. Before: the guide began with The basics. Now: tap the first line and a practice screen opens where you try every part without touching your own data.",
             "Nothing else changes. Your jars and settings are untouched.",

@@ -75,6 +75,7 @@ struct RecipeStepsSection: View {
                 .accessibilityIdentifier("recipe-step-time-\(id)")
             TextField("What to do", text: s.detail, axis: .vertical).font(.subheadline).lineLimit(1...6)
                 .accessibilityIdentifier("recipe-step-detail-\(id)")
+            PhotoStrip(names: s.photos, area: .recipes)   // 7.3: a step's own pictures
             Button("Remove") { steps.removeAll { $0.id == id } }
                 .font(.caption).foregroundStyle(Theme.problem).buttonStyle(.borderless)
                 .accessibilityIdentifier("recipe-step-remove-\(id)")

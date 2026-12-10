@@ -123,3 +123,15 @@ Pressing and holding the app icon shows four actions, in this order, each with a
 - **Burp**: acts on every jar that is fermenting and has its burp alarm on (the same jars the burp reminder rings for). Each gets a Timeline line "Burped the jar" with the time. One burp sound is played, chosen from the sounds that are on in Settings › Burp sounds (the choice is per device; none on a silent iPhone). The app opens on the Jars list and the Undo bar shows "Burped 2 jars at 15:40"; with one jar "Burped Spicy carrot at 15:40" (jar name, or the vegetable when it has no name). Undo takes the burp lines back. The delivered burp reminders for those jars are removed. When no jar qualifies nothing is logged, no sound plays, and the Jars list shows "No jar has its burp alarm on, so nothing was burped."
 - **Taste test**: opens the fermenting jar whose next taste test is due soonest; when none has one planned, the newest fermenting jar. The jar page scrolls to its Timeline with "Taste test" already chosen in the add area. With no fermenting jar, the Jars list shows "No jar is fermenting."
 - **New jar** opens the New jar page; **New bake** opens the New bake page.
+
+
+## Live session and recipe for a friend (7.3; identifiers: see code)
+
+- **Log bar** (`JarLogBar`): fixed at the bottom of a jar page that is not done, one row of four buttons, each a word with a small mark: "Picture" (camera), "Step" (list), "Taste" (drop), "Burped" (bubbles). Picture: iPhone and iPad open the camera; the Mac opens a picture chooser (several allowed). The result is a Timeline line at once.
+- **Step sheet**: title "Log a step"; one-tap buttons in a wrapping grid (Weighed, Cut, Salted, Massaged, Rested, Rinsed, Made the paste, Mixed, Packed the jar, Weighed down, Topped up brine, Closed the lid), a section "Your last steps" (up to 6), a text box "Or in your own words" (the keyboard microphone works), "Add pictures" / "Take a picture", Cancel and Save.
+- **Taste sheet**: title "Taste test"; text box, pH field, pictures, Cancel and Save.
+- **Jar form**: each chosen spice shows an amount box ("40 g", "1 tsp"). Settings: switch "Keep the screen on while making a jar".
+- **Jar page**: the action "Make a recipe" (was "Save steps as a recipe") opens the recipe form filled in.
+- **Recipe page**: head card tiles Jar, Hands-on, Fermenting, Salt; step pictures; blocks "While it ferments" and "Tips"; button "Send to a friend" opens a card: switches "Show the times", "Show taste tests + pH", "Show my name", buttons "Send as PDF" and "Send as web page", Cancel.
+- **Recipe form**: per step "Add pictures"; editable lists "While it ferments" and "Tips" (add, change, remove, drag to arrange).
+- **Guide**: new parts "Log while you make it" (`guide-part-log`, picture `log`) and "A recipe for a friend" (`guide-part-friend`, picture `friend`); Signs in this app has the new section "Log bar and recipes (7.3)".

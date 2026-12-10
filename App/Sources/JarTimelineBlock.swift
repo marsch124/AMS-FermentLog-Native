@@ -5,6 +5,8 @@ struct JarTimelineBlock: View {
     @EnvironmentObject var store: Store
     let batch: Batch
     @State private var when = Date()
+    /// 7.3: true once he picks a time himself; otherwise a line gets the moment Add is pressed.
+    @State private var whenPicked = false
     @State private var text = ""
     @State private var editing: TimelineEntry?
     @State private var voiceText = ""
@@ -86,7 +88,7 @@ struct JarTimelineBlock: View {
     private var whenPicker: some View {
         HStack(spacing: 6) {
             Text("When").font(.subheadline).foregroundStyle(Theme.muted)
-            DatePicker("When", selection: $when).labelsHidden().fixedSize()
+            DatePicker("When", selection: Binding(get: { whenPicked ? when : Date() }, set: { when = $0; whenPicked = true })).labelsHidden().fixedSize()
                 .accessibilityIdentifier("jar-timeline-when")
         }
     }
@@ -186,10 +188,11 @@ struct JarTimelineBlock: View {
     }
 
     private func add() {
-        guard let n = Logic.addingLine(to: batch, kind: kind, text: text, photos: pending, date: Logic.isoDay(when), time: Logic.clock(when), ph: kind == .taste ? ph : nil) else { return }
+        let at = whenPicked ? when : Date()
+        guard let n = Logic.addingLine(to: batch, kind: kind, text: text, photos: pending, date: Logic.isoDay(at), time: Logic.clock(at), ph: kind == .taste ? ph : nil) else { return }
         store.save(n)
         Alarms.reschedule(store: store)
-        text = ""; pending = []; ph = nil; when = Date()
+        text = ""; pending = []; ph = nil; when = Date(); whenPicked = false
     }
 
     private func addByVoice() {

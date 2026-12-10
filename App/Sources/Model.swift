@@ -120,6 +120,8 @@ struct Batch: Record {
     /// Weight of the vegetables in grams (7.0, the salt calculator); nil = not weighed.
     var vegGrams: Double?
     var additions: [String] = []     // the spices
+    /// 7.3: how much of each spice ("40 g", "1 tsp"), by its name; a spice without one is just named.
+    var additionAmounts: [String: String] = [:]
     var vesselType = "Glass jar"
     var weightType = "Glass weight"
     var lidType = "Burping / self-venting lid"
@@ -142,12 +144,12 @@ struct Batch: Record {
     var modifiedAt = Date()
     var deletedAt: Date?
     init() {}
-    enum CodingKeys: String, CodingKey { case id, name, vegetable, form, startDate, saltGrams, waterMl, roomTempC, jarSizeMl, vegGrams, additions, vesselType, weightType, lidType, remindEveryDays, checkIns, steps, plan, recipeID, recipeTitle, movedToFridgeDate, outcome, photos, notes, loggedBy, burpAlarm, createdAt, modifiedAt, deletedAt }
+    enum CodingKeys: String, CodingKey { case id, name, vegetable, form, startDate, saltGrams, waterMl, roomTempC, jarSizeMl, vegGrams, additions, additionAmounts, vesselType, weightType, lidType, remindEveryDays, checkIns, steps, plan, recipeID, recipeTitle, movedToFridgeDate, outcome, photos, notes, loggedBy, burpAlarm, createdAt, modifiedAt, deletedAt }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, newID("b")); name = c.get(.name, ""); vegetable = c.get(.vegetable, ""); form = c.get(.form, "")
         startDate = c.get(.startDate, ""); saltGrams = c.opt(.saltGrams); waterMl = c.opt(.waterMl); roomTempC = c.opt(.roomTempC); jarSizeMl = c.opt(.jarSizeMl); vegGrams = c.opt(.vegGrams)
-        additions = c.get(.additions, []); vesselType = c.get(.vesselType, ""); weightType = c.get(.weightType, ""); lidType = c.get(.lidType, "")
+        additions = c.get(.additions, []); additionAmounts = c.get(.additionAmounts, [:]); vesselType = c.get(.vesselType, ""); weightType = c.get(.weightType, ""); lidType = c.get(.lidType, "")
         remindEveryDays = c.get(.remindEveryDays, 3); checkIns = c.get(.checkIns, []); steps = c.get(.steps, []); plan = c.get(.plan, [])
         recipeID = c.get(.recipeID, ""); recipeTitle = c.get(.recipeTitle, ""); movedToFridgeDate = c.get(.movedToFridgeDate, "")
         outcome = c.opt(.outcome); photos = c.get(.photos, []); notes = c.get(.notes, ""); loggedBy = c.get(.loggedBy, "")
@@ -192,11 +194,13 @@ struct RecipeStep: Codable, Equatable, Identifiable {
     var title = ""
     var detail = ""
     var time = ""
-    init(title: String = "", detail: String = "", time: String = "") { self.title = title; self.detail = detail; self.time = time }
-    enum CodingKeys: String, CodingKey { case id, title, detail, time }
+    /// 7.3: the pictures of this step (from the jar's Timeline line, or added by hand).
+    var photos: [String] = []
+    init(title: String = "", detail: String = "", time: String = "", photos: [String] = []) { self.title = title; self.detail = detail; self.time = time; self.photos = photos }
+    enum CodingKeys: String, CodingKey { case id, title, detail, time, photos }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
-        id = c.get(.id, UUID().uuidString); title = c.get(.title, ""); detail = c.get(.detail, ""); time = c.get(.time, "")
+        id = c.get(.id, UUID().uuidString); title = c.get(.title, ""); detail = c.get(.detail, ""); time = c.get(.time, ""); photos = c.get(.photos, [])
     }
 }
 
@@ -212,16 +216,25 @@ struct Recipe: Record {
     var totalTime = ""
     var steps: [RecipeStep] = []
     var storage = ""
+    /// 7.3: what the recipe makes ("1.5 L jar") and its salt ("2 %"), for the facts at the top.
+    var makes = ""
+    var salt = ""
+    /// 7.3: "While it ferments" lines ("Day 5 · tangy, still crunchy · pH 4.1") and Tips.
+    var whileFermenting: [String] = []
+    var tips: [String] = []
+    /// 7.3: the jar this recipe was made from ("" = typed by hand).
+    var fromJarID = ""
     var createdAt = Date()
     var modifiedAt = Date()
     var deletedAt: Date?
     init() {}
-    enum CodingKeys: String, CodingKey { case id, title, category, description, photos, ingredients, equipment, activeTime, totalTime, steps, storage, createdAt, modifiedAt, deletedAt }
+    enum CodingKeys: String, CodingKey { case id, title, category, description, photos, ingredients, equipment, activeTime, totalTime, steps, storage, makes, salt, whileFermenting, tips, fromJarID, createdAt, modifiedAt, deletedAt }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, newID("r")); title = c.get(.title, ""); category = c.get(.category, "Other"); description = c.get(.description, "")
         photos = c.get(.photos, []); ingredients = c.get(.ingredients, []); equipment = c.get(.equipment, [])
         activeTime = c.get(.activeTime, ""); totalTime = c.get(.totalTime, ""); steps = c.get(.steps, []); storage = c.get(.storage, "")
+        makes = c.get(.makes, ""); salt = c.get(.salt, ""); whileFermenting = c.get(.whileFermenting, []); tips = c.get(.tips, []); fromJarID = c.get(.fromJarID, "")
         createdAt = c.get(.createdAt, .distantPast); modifiedAt = c.get(.modifiedAt, .distantPast); deletedAt = c.opt(.deletedAt)
     }
 }
@@ -359,7 +372,7 @@ struct AppData: Codable, Equatable {
     /// field to anything in here: a device still on an older version then says "Update this device first"
     /// and does not write the file — it would save it without the fields it does not know.
     var format = AppData.currentFormat
-    static let currentFormat = 3   // 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos) · 7.0: 3, servings, CheckIn.ph, Batch.vegGrams
+    static let currentFormat = 4   // 7.3: 4, recipe step pictures, tips, while fermenting, spice amounts · 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos) · 7.0: 3, servings, CheckIn.ph, Batch.vegGrams
     init() {}
     enum CodingKeys: String, CodingKey { case batches, presets, recipes, bakes, lessons, servings, settings, savedAt, format }
     init(from d: Decoder) throws {

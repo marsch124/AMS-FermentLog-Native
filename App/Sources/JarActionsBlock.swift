@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Duplicate, Share, Save steps as a recipe, AI tips.
+/// Duplicate, Share, Make a recipe (7.3), AI tips.
 struct JarActionsBlock: View {
     @EnvironmentObject var store: Store
     let batch: Batch
@@ -20,8 +20,8 @@ struct JarActionsBlock: View {
                 ShareLink(item: JarSummary.text(batch), subject: Text("FermentLog jar")) { Text("Share") }
                     .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-share")
                 if hasDidLines {
-                    Button("Save steps as a recipe") {
-                        recipeDraft = Logic.recipe(fromStepsOf: batch, now: Date()); openRecipe = true
+                    Button("Make a recipe") {   // 7.3: the whole recipe, pictures and times included
+                        recipeDraft = Logic.friendRecipe(from: batch, now: Date()); openRecipe = true
                     }
                     .buttonStyle(QuietButtonStyle(area: .jars)).accessibilityIdentifier("jar-steps-to-recipe")
                 }

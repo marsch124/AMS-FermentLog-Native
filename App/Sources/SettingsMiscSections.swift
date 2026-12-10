@@ -9,6 +9,13 @@ struct SettingsTasteSection: View {
                 set: { store.device.tasteAlarmHere = $0; Alarms.reschedule(store: store) }))
                 .accessibilityIdentifier("settings-taste-here")
             SettingsNote("Each jar sets its own number of days between taste tests, when you make or change the jar.")
+            #if os(iOS)
+            Toggle("Keep the screen on while making a jar", isOn: Binding(
+                get: { store.device.keepScreenOn ?? true },
+                set: { store.device.keepScreenOn = $0 }))
+                .accessibilityIdentifier("settings-keep-screen-on")
+            SettingsNote("On a jar's first day its page keeps this \(SettingsDevice.name) awake, so wet hands never have to unlock it.")
+            #endif
         }
     }
 }

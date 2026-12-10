@@ -222,3 +222,8 @@ AMS-Keys package (project.yml, revision ace3c78; fixed keys, no Open Settings). 
 ## 7.2 (build 16): ⇧⌘? and the shared Tab order, 3 Dec 2026
 
 AMS-Keys pinned to tag 1.1.0 (revision 9bbb982): cursor in the search field, Tab → Help (no Open Settings), Enter = Done, Esc closes. The key is ⇧⌘? (was ⌘?). macOS keeps ⇧⌘? for "open the Help menu", so a menu item with that key never fired; `AllKeysMacKey` (AllKeys.swift, Mac only, a fixed modifier on `RootView`) catches the key with a local `NSEvent` monitor (shifted character "?", so any keyboard layout) and opens the "keys" window. Help ▸ All keys remains, with the key in its title. iPhone and iPad: no All keys window (no menu keys), unchanged. Test `Keys71Tests` (key list) and `ScreenTests` (real key press on the Mac).
+
+
+## 7.3 additions
+
+Log while you make it: the Log bar (Picture, Step, Taste, Burped) at the bottom of a jar that is not done; a picture within 10 minutes of a written step joins it; the screen stays on on the jar's first day (Settings switch). A recipe for a friend: Make a recipe builds the full recipe from the jar; Send to a friend makes a PDF or a one-file web page. Details: `03-rules.md`, "Live session and recipe for a friend".

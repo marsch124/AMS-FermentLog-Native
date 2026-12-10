@@ -74,6 +74,12 @@ final class Store: ObservableObject {
             if !b.checkIns.isEmpty { b.checkIns[b.checkIns.count - 1].photos = [pic(0.6)] }
             data.batches[i] = b
         }
+        // 7.3 pictures: "-friendRecipe" adds "r_sample_friend", the recipe Make a recipe builds from the sample Cabbage jar.
+        if isTestRun && args.contains("-friendRecipe"), let b = data.batches.first(where: { $0.id == "b_sample_cabbage" }) {
+            var r = Logic.friendRecipe(from: b)
+            r.id = "r_sample_friend"
+            data.recipes.append(r)
+        }
         // Tests and pictures: as if a newer version had saved the file / as if a save had failed.
         if isTestRun && args.contains("-needsUpdate") { data.format = AppData.currentFormat + 1 }
         if isTestRun && args.contains("-saveProblem") { saveProblem = "The file could not be written." }
@@ -356,7 +362,10 @@ final class Store: ObservableObject {
             for s in b.steps { names.formUnion(s.photos) }      // 6.7: pictures on Timeline lines
             for c in b.checkIns { names.formUnion(c.photos) }
         }
-        for r in d.recipes { names.formUnion(r.photos) }
+        for r in d.recipes {
+            names.formUnion(r.photos)
+            for s in r.steps { names.formUnion(s.photos) }      // 7.3: pictures on recipe steps
+        }
         for k in d.bakes { names.formUnion(k.photos) }
         names.remove("")
         return names
@@ -539,6 +548,8 @@ struct DeviceSettings: Codable, Equatable {
     /// The taste-test reminder rings on this device. Same defaults.
     var tasteAlarmHere: Bool
     var timelineKind: TimelineKind
+    /// 7.3: keep the screen on while a jar page is open on the jar's first day. nil = on (older saved settings lack it).
+    var keepScreenOn: Bool?
 
     static var onPhone: Bool {
         #if os(iOS)

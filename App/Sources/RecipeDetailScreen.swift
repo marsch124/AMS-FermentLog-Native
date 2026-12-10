@@ -11,6 +11,7 @@ struct RecipeDetailScreen: View {
     @State private var showBake = false
     @State private var showImproved = false
     @State private var showImprove = false
+    @State private var showSend = PictureArgs.has("sheetSend")   // pictures: opens Send to a friend
 
     var body: some View {
         Group {
@@ -38,10 +39,12 @@ struct RecipeDetailScreen: View {
                         Pill(text: r.category, color: Area.recipes.color)
                     }
                     if !r.description.isEmpty { Text(r.description).font(.subheadline).foregroundStyle(Look.heroSoft) }
-                    if !r.activeTime.isEmpty || !r.totalTime.isEmpty {
+                    if !r.activeTime.isEmpty || !r.totalTime.isEmpty || !r.makes.isEmpty || !r.salt.isEmpty {
                         TileGrid(columns: 2) {
+                            if !r.makes.isEmpty { Tile(label: "Makes", value: r.makes, area: .recipes) }
                             if !r.activeTime.isEmpty { Tile(label: "Hands-on", value: r.activeTime, area: .recipes) }
-                            if !r.totalTime.isEmpty { Tile(label: "Start to finish", value: r.totalTime, area: .recipes) }
+                            if !r.totalTime.isEmpty { Tile(label: r.fromJarID.isEmpty ? "Start to finish" : "Fermenting", value: r.totalTime, area: .recipes) }
+                            if !r.salt.isEmpty { Tile(label: "Salt", value: r.salt, area: .recipes) }
                         }
                     }
                     actions(r)
@@ -58,6 +61,7 @@ struct RecipeDetailScreen: View {
         .navigationDestination(isPresented: $showJar) { JarFormScreen(batchID: nil, draft: jarDraft) }
         .navigationDestination(isPresented: $showBake) { BakeFormScreen(bakeID: nil, draft: bakeDraft) }
         .navigationDestination(isPresented: $showImproved) { RecipeFormScreen(recipeID: recipeID, draft: improveDraft) }
+        .sheet(isPresented: $showSend) { RecipeSendSheet(recipe: r) }
         .sheet(isPresented: $showImprove) {
             RecipeAISheet(title: "Improve with AI", prompt: "What should change?", button: "Improve the recipe", id: "recipe-improve") { text in
                 improveDraft = try await AI.improveRecipe(r, request: text); showImproved = true
@@ -83,7 +87,9 @@ struct RecipeDetailScreen: View {
                 NotificationCenter.default.post(name: .openRoute, object: Route.recipe(d.id))
             }
             .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-duplicate")
-            ShareLink(item: RecipeText.summary(r), subject: Text(r.title)) { Text("Share") }
+            Button("Send to a friend") { showSend = true }   // 7.3: PDF or web page
+                .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-send")
+            ShareLink(item: RecipeText.summary(r), subject: Text(r.title)) { Text("Share as text") }
                 .buttonStyle(QuietButtonStyle(area: .recipes)).accessibilityIdentifier("recipe-share")
             if AI.hasKey {
                 Button("Improve with AI") { showImprove = true }

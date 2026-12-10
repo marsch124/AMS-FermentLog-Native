@@ -44,6 +44,9 @@ struct JarDetailScreen: View {
             Task { try? await Task.sleep(nanoseconds: 350_000_000); withAnimation { reader.scrollTo("timeline", anchor: .top) } }
         }
         }
+        .safeAreaInset(edge: .bottom) { if status != .done { JarLogBar(batch: b) } }   // 7.3
+        .onAppear { keepAwake(Logic.keepsScreenOn(b, switchOn: store.device.keepScreenOn ?? true)) }
+        .onDisappear { keepAwake(false) }
         .backdrop(.jars)
         .photoViewer(viewer.map { store.photoURL($0.name) }, start: $viewing, captions: viewer.map(\.caption))
         .navigationTitle(b.title)
@@ -55,6 +58,13 @@ struct JarDetailScreen: View {
                 NavigationLink(value: Route.jarEdit(b.id)) { Text("Edit") }.accessibilityIdentifier("jar-edit")
             }
         }
+    }
+
+    /// 7.3: the screen stays on while you make a jar (its first day) — wet hands cannot wake the phone.
+    private func keepAwake(_ on: Bool) {
+        #if os(iOS)
+        UIApplication.shared.isIdleTimerDisabled = on
+        #endif
     }
 
     /// The head card: the jar, its name, which day it is on, and how far it is to the next taste test.

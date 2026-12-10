@@ -10,6 +10,8 @@ struct RecipeFormScreen: View {
     @State private var r = Logic.newRecipe()
     @State private var ingredients = ""
     @State private var equipment = ""
+    @State private var fermenting = ""
+    @State private var tips = ""
     @State private var loaded = false
     @State private var askDelete = false
     @State private var showAI = false
@@ -40,8 +42,16 @@ struct RecipeFormScreen: View {
             Section {
                 TextField("Hands-on time", text: $r.activeTime).accessibilityIdentifier("recipe-active-time")
                 TextField("Total time", text: $r.totalTime).accessibilityIdentifier("recipe-total-time")
-            } header: { SectionHeading("Time", area: .recipes) }
+                TextField("Makes, e.g. 1.5 L jar", text: $r.makes).accessibilityIdentifier("recipe-makes")
+                TextField("Salt, e.g. 2 %", text: $r.salt).accessibilityIdentifier("recipe-salt")
+            } header: { SectionHeading("Time and facts", area: .recipes) }
             RecipeStepsSection(steps: $r.steps)
+            Section {
+                TextEditor(text: $fermenting).frame(minHeight: 60).accessibilityIdentifier("recipe-while-fermenting")
+            } header: { SectionHeading("While it ferments", area: .recipes) } footer: { Text("One per line, e.g. Day 5 · tangy · pH 4.1").font(.caption) }
+            Section {
+                TextEditor(text: $tips).frame(minHeight: 60).accessibilityIdentifier("recipe-tips")
+            } header: { SectionHeading("Tips", area: .recipes) } footer: { Text("One per line").font(.caption) }
             Section {
                 TextField("Storage notes", text: $r.storage, axis: .vertical).lineLimit(1...5)
                     .accessibilityIdentifier("recipe-storage")
@@ -84,14 +94,19 @@ struct RecipeFormScreen: View {
         if let id = recipeID { r.id = id }
         sync()
     }
-    private func sync() { ingredients = r.ingredients.joined(separator: "\n"); equipment = r.equipment.joined(separator: "\n") }
+    private func sync() {
+        ingredients = r.ingredients.joined(separator: "\n"); equipment = r.equipment.joined(separator: "\n")
+        fermenting = r.whileFermenting.joined(separator: "\n"); tips = r.tips.joined(separator: "\n")
+    }
 
     private func save() {
         var out = r
         out.title = r.title.trimmingCharacters(in: .whitespaces)
         out.ingredients = RecipeText.lines(ingredients)
         out.equipment = RecipeText.lines(equipment)
-        out.steps = r.steps.filter { !($0.title + $0.detail + $0.time).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        out.whileFermenting = RecipeText.lines(fermenting)
+        out.tips = RecipeText.lines(tips)
+        out.steps = r.steps.filter { !($0.title + $0.detail + $0.time).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !$0.photos.isEmpty }
         out.modifiedAt = Date()
         store.save(out)
         let isNew = recipeID == nil

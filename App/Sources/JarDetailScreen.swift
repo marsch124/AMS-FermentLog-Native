@@ -14,6 +14,8 @@ struct JarDetailScreen: View {
     @State private var askTips = false
     @State private var checkingSafety = false
     @State private var showDayByDay = false
+    @State private var showFlipBook = false
+    @State private var showCompare = false
 
     var body: some View {
         if let b = store.data.batch(batchID) {
@@ -54,6 +56,8 @@ struct JarDetailScreen: View {
         .backdrop(.jars)
         .photoViewer(viewer.map { store.photoURL($0.name) }, start: $viewing, captions: viewer.map(\.caption))
         .sheet(isPresented: $checkingSafety) { SafetyCheckSheet(batch: b) }
+        .flipBook(isPresented: $showFlipBook, batch: b)
+        .sheet(isPresented: $showCompare) { CompareFlow(batch: b) }
         .navigationDestination(isPresented: $openRecipe) {
             if let d = recipeDraft { RecipeFormScreen(recipeID: nil, draft: d) }
         }
@@ -205,6 +209,8 @@ struct JarDetailScreen: View {
                 NotificationCenter.default.post(name: .openRoute, object: Route.jar(dup.id))
             }
             .accessibilityIdentifier("jar-duplicate")
+            Button("Flip book") { showFlipBook = true }.accessibilityIdentifier("jar-more-flipbook")
+            Button("Compare with\u{2026}") { showCompare = true }.accessibilityIdentifier("jar-more-compare")
             ShareLink(item: JarSummary.text(b), subject: Text("FermentLog jar")) { Text("Share") }
                 .accessibilityIdentifier("jar-share")
             if AI.hasKey { Button("AI tips") { askTips = true }.accessibilityIdentifier("jar-ai-tips") }

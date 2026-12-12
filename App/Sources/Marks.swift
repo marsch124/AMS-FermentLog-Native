@@ -16,6 +16,8 @@ enum MarkKind: String, CaseIterable, Hashable {
     case grip
     // The larger illustrations (app.js ILLUS), on a 64 grid, with a soft inner fill
     case jarBig, carrot, breadBig, bookBig
+    // 7.7: the Log bar at the bottom of a jar's page
+    case camera, stepTick, spoon, bubbles, dots
 
     struct Drawing {
         var grid: CGFloat = 24
@@ -43,6 +45,16 @@ enum MarkKind: String, CaseIterable, Hashable {
             return Drawing(stroke: 2.1, d: "M5 20h14 M7.5 20v-4.5 M12 20V8 M16.5 20v-7")
         case .gear:   // 7.6: a cog with six teeth and a hub (the old ring with eight rays read as a sun)
             return Drawing(stroke: 1.8, d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")
+        case .camera:
+            return Drawing(d: "M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5L16 6.5h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z M8.8 12.6a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0")
+        case .stepTick:   // two ticked lines and one still to do
+            return Drawing(d: "M4 6.5l1.6 1.6L8.4 5.3 M4 12.5l1.6 1.6l2.8-2.8 M5 18.5h2.4 M11 6.8h9 M11 12.8h9 M11 18.5h9")
+        case .spoon:
+            return Drawing(d: "M12 3c-2.3 0-3.6 2-3.6 4.4S9.7 11.6 12 11.6s3.6-1.8 3.6-4.2S14.3 3 12 3Z M12 11.6V21")
+        case .bubbles:   // the burp: three rising bubbles
+            return Drawing(d: "M4.5 15.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M13.5 7a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0 M16 16.3a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0")
+        case .dots:
+            return Drawing(stroke: 3, d: "M6 12h.01 M12 12h.01 M18 12h.01")
         case .bread:
             return Drawing(d: "M5 14.5a4.5 4.5 0 0 1 2.6-4.1A4 4 0 0 1 9.2 6h5.6a4 4 0 0 1 1.6 4.4A4.5 4.5 0 0 1 19 14.5V17a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z M9.5 11.5 8 16 M12 11.5 10.5 16 M14.5 11.5 13 16")
         case .search:
@@ -84,6 +96,11 @@ enum MarkKind: String, CaseIterable, Hashable {
         case .down: "Down"
         case .grip: "Drag handle"
         case .carrot: "Carrot"
+        case .camera: "Picture"
+        case .stepTick: "Step"
+        case .spoon: "Taste"
+        case .bubbles: "Burped"
+        case .dots: "More"
         }
     }
 }

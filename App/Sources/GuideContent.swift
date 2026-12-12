@@ -77,7 +77,7 @@ enum GuideContent {
                      marks: [GuideMark(1, 318, 44), GuideMark(2, 352, 85), GuideMark(3, 380, 668), GuideMark(4, 360, 400)], lines: [
             .n(1, "Edit changes the jar, and Delete this jar is inside it; More beside it holds I had some of this jar, Is this safe?, Duplicate, Share, Make a recipe and AI tips."),
             .n(2, "The orange head card shows the big Day number, the state and a slim line to the next taste test."),
-            .n(3, "The Log bar at the bottom has Burped, which writes a burp into the Timeline and plays a burp; the message has Undo and Add picture and stays 7 seconds."),
+            .n(3, "The round Burped button in the middle of the bar writes a burp into the Timeline and plays a burp; the message has Undo and Add picture and stays 7 seconds."),
             .n(4, "A recipe’s steps appear as round boxes under To do; tap one to tick it and write a Did line."),
             .plain("One line under the head card gives vegetable, form, weight, salt and room; a green tick means the salt is in 2 to 3 %."),
             .plain("The Burp alarm switch for this jar is in Edit › Reminders, and the last burp is a line in the Timeline."),
@@ -274,7 +274,8 @@ enum GuideContent {
             .plain("Green tick: in range or done — salt in 2 to 3 %, a To do step done, notifications allowed, the AI key saved."),
             .plain("A coloured outline on a tile or chip: the one you chose; a grey one is not chosen."),
             .plain("Full-colour button: the main thing to do on that page; softer tinted buttons are the other choices."),
-            .plain("Log bar at the bottom of a jar: four orange buttons, each a word — Picture, Step, Taste, Burped."),
+            .plain("Bar at the bottom of a jar: camera = Picture, ticked list = Step, spoon = Taste, three bubbles in the round button = Burped, three dots = More."),
+            .plain("\u{201C}2 today\u{201D} above the round Burped button = how many burps were logged on this jar today."),
             .plain("More: the word opens the less-used actions of that page."),
             .plain("The bar at the bottom after a removal or a burp has Undo, and after a burp Add picture too; it goes by itself after 4 seconds, 7 with a button."),
             .plain("Colours of the parts: orange Jars, gold-brown Bakes, purple Recipes, plum Insights, slate blue Search, grey-blue Settings."),

@@ -55,15 +55,23 @@ struct JarLogBar: View {
     /// 7.6: the pictures just added, waiting for "A few words?".
     @State private var wordsFor: PhotoWords?
 
+    @State private var pressed = 0
+
+    /// 7.7 "Burp shutter": Burped is a round button in the middle with a ring and today's count;
+    /// Picture, Step and Taste beside it as a sign with its word, and More for the rest.
     var body: some View {
-        HStack(spacing: Theme.tight) {
-            picture
-            button("Step", id: "jar-log-step") { sheet = .did }
-            button("Taste", id: "jar-log-taste") { sheet = .taste }
-            button("Burped", id: "jar-log-burped") { burped() }
+        HStack(alignment: .bottom, spacing: 0) {
+            side("Picture", .camera, color: Theme.ink, id: "jar-log-picture") { openPicture() }
+            side("Step", .stepTick, color: Area.jars.color, id: "jar-log-step") { sheet = .did }
+            shutter
+            side("Taste", .spoon, color: Theme.ok, id: "jar-log-taste") { sheet = .taste }
+            more
         }
-        .padding(.horizontal, Theme.gap).padding(.vertical, Theme.tight)
-        .background(.bar)
+        .padding(.horizontal, 8).padding(.top, 6).padding(.bottom, 6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Area.jars.color.opacity(0.18), lineWidth: 0.5))
+        .padding(.horizontal, Theme.gap).padding(.top, 18).padding(.bottom, 4)
+        .photosPicker(isPresented: $showLibrary, selection: $picked, maxSelectionCount: 6, matching: .images)
         .sheet(item: $sheet) { k in JarLogSheet(batch: batch, kind: k) }
         .onChange(of: picked) { _, items in
             guard !items.isEmpty else { return }
@@ -101,32 +109,77 @@ struct JarLogBar: View {
         showLibrary = true
     }
 
-    @ViewBuilder private var picture: some View {
-        #if os(iOS)
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            button("Picture", id: "jar-log-picture") { showCamera = true }
-        } else { pickerButton }
-        #else
-        pickerButton
-        #endif
-    }
-
-    private var pickerButton: some View {
-        Button { showLibrary = true } label: { label("Picture") }
-            .buttonStyle(.plain)
-            .photosPicker(isPresented: $showLibrary, selection: $picked, maxSelectionCount: 6, matching: .images)
-            .accessibilityIdentifier("jar-log-picture")
-    }
-
-    private func button(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { label(title) }.buttonStyle(.plain).accessibilityIdentifier(id)
-    }
-
-    private func label(_ title: String) -> some View {
-        Text(title).font(.headline).foregroundStyle(.white)
+    /// A side button: its sign over its word, in its own colour.
+    private func side(_ title: String, _ mark: MarkKind, color: Color, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Mark(mark).frame(width: 25, height: 25)
+                Text(title).font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(color)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Area.jars.color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    /// Burped: a full-colour round button inside a ring, raised above the bar, with "2 today".
+    private var shutter: some View {
+        let today = store.data.batch(batch.id).map { Logic.burpsToday($0, now: Date()) } ?? 0
+        return Button { burped(); pressed += 1 } label: {
+            ZStack {
+                Circle().fill(Theme.bg).frame(width: 70, height: 70)
+                Circle().stroke(Area.jars.color.opacity(0.4), lineWidth: 3).frame(width: 66, height: 66)
+                Circle().fill(Area.jars.color).frame(width: 56, height: 56)
+                VStack(spacing: 0) {
+                    Mark(.bubbles).frame(width: 22, height: 22)
+                    Text("Burped").font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(.white)
+            }
+            .overlay(alignment: .topTrailing) {
+                if today > 0 {
+                    Text("\(today) today").font(.caption2.weight(.bold)).foregroundStyle(Theme.bg)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Theme.ink, in: Capsule())
+                        .offset(x: 10, y: -2)
+                        .accessibilityIdentifier("jar-log-burped-today")
+                }
+            }
+            .contentShape(Circle())
+        }
+        .buttonStyle(ShutterStyle())
+        .sensoryFeedback(.impact(weight: .medium), trigger: pressed)
+        .offset(y: -14)
+        .padding(.bottom, -14)
+        .frame(width: 78)
+        .accessibilityLabel(today > 0 ? "Burped, \(today) today" : "Burped")
+        .accessibilityIdentifier("jar-log-burped")
+    }
+
+    /// More: a picture from Photos, and Move to the fridge while the jar ferments.
+    private var more: some View {
+        Menu {
+            Button { showLibrary = true } label: { Label("Picture from Photos", systemImage: "photo.on.rectangle") }
+                .accessibilityIdentifier("jar-log-more-photos")
+            if let b = store.data.batch(batch.id), Logic.batchStatus(b) == .fermenting {
+                Button { var n = b; n.movedToFridgeDate = Logic.isoDay(Date()); store.save(n); Alarms.reschedule(store: store) } label: {
+                    Label("Move to the fridge", systemImage: "refrigerator")
+                }
+                .accessibilityIdentifier("jar-log-more-fridge")
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Mark(.dots).frame(width: 25, height: 25)
+                Text("More").font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(Theme.muted)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button).buttonStyle(.plain)
+        .accessibilityIdentifier("jar-log-more")
     }
 
     private func addPictures(_ names: [String]) {
@@ -251,6 +304,14 @@ struct JarLogSheet: View {
         Alarms.reschedule(store: store)
         store.showToast("\(kind == .did ? "Step" : "Taste test") logged \(Logic.clock(now))", undo: { store.save(b); Alarms.reschedule(store: store) })
         dismiss()
+    }
+}
+
+/// 7.7: the shutter gives a little when pressed.
+struct ShutterStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 

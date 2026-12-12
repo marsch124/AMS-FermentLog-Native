@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.6.1"
+    static let appVersion = "7.7"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,12 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.7 (build 24)", date: "12 Dec 2026", lines: [
+            "New: the bar at the bottom of a jar\u{2019}s page is redesigned (\u{201C}Burp shutter\u{201D}). Before: four equal orange buttons with only a word (Picture, Step, Taste, Burped). Now: one rounded frosted bar, lower than before.",
+            "New: Burped is a round orange button in the middle, inside a ring and raised above the bar, with three rising bubbles as its sign. It gives a little when pressed and you feel a short tap. Above it a small label counts today\u{2019}s burps, for example \u{201C}2 today\u{201D} (none shown before the first burp of the day).",
+            "Changed: Picture (camera sign, dark), Step (ticked list, orange) and Taste (spoon, green \u{2014} the same green as the taste-test ring on the Timeline) now each show a hand-drawn sign over their word.",
+            "New: More (three dots) on the right: \u{201C}Picture from Photos\u{201D} and, while the jar ferments, \u{201C}Move to the fridge\u{201D}. The Move to the fridge button on the page stays too.",
+        ]),
         Release(version: "7.6.1 (build 23)", date: "12 Dec 2026", lines: [
             "Changed: the kind of ferment is now a small chip with its name beside the jar\u{2019}s name \u{2014} Kimchi, Sauerkraut, Pickles or Other \u{2014} on the jar list, on the large picture of the jar page and in the widget. Before (7.6): a coloured stripe at the left of the jar with no word.",
             "Changed: new colours for the kinds, used nowhere else in the app: Kimchi raspberry, Sauerkraut mustard, Pickles olive, Other indigo. Before: red, golden, green and plum, which also meant problem, Bakes, Done and Insights.",

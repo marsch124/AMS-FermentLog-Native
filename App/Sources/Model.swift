@@ -44,12 +44,14 @@ struct Step: Codable, Equatable, Identifiable {
     var kind = ""
     /// Names of picture files in the Photos folder taken with this line (6.7). The words may be empty when there are pictures.
     var photos: [String] = []
+    /// 7.5: a few words for each picture, by its file name (shown beside the picture on the Timeline).
+    var photoNotes: [String: String] = [:]
     init(date: String, time: String = "", text: String, kind: String = "", photos: [String] = []) { self.date = date; self.time = time; self.text = text; self.kind = kind; self.photos = photos }
-    enum CodingKeys: String, CodingKey { case id, date, time, text, kind, photos }
+    enum CodingKeys: String, CodingKey { case id, date, time, text, kind, photos, photoNotes }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, UUID().uuidString); date = c.get(.date, ""); time = c.get(.time, ""); text = c.get(.text, ""); kind = c.get(.kind, "")
-        photos = c.get(.photos, [])
+        photos = c.get(.photos, []); photoNotes = c.get(.photoNotes, [:])
     }
 }
 
@@ -63,12 +65,14 @@ struct CheckIn: Codable, Equatable, Identifiable {
     var photos: [String] = []
     /// The acid reading taken with this taste test (7.0), e.g. 4.1; nil = none taken.
     var ph: Double?
+    /// 7.5: a few words for each picture, by its file name.
+    var photoNotes: [String: String] = [:]
     init(date: String, time: String = "", tasteNote: String, photos: [String] = [], ph: Double? = nil) { self.date = date; self.time = time; self.tasteNote = tasteNote; self.photos = photos; self.ph = ph }
-    enum CodingKeys: String, CodingKey { case id, date, time, tasteNote, photos, ph }
+    enum CodingKeys: String, CodingKey { case id, date, time, tasteNote, photos, ph, photoNotes }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = c.get(.id, UUID().uuidString); date = c.get(.date, ""); time = c.get(.time, ""); tasteNote = c.get(.tasteNote, "")
-        photos = c.get(.photos, []); ph = c.opt(.ph)
+        photos = c.get(.photos, []); ph = c.opt(.ph); photoNotes = c.get(.photoNotes, [:])
     }
 }
 
@@ -372,7 +376,7 @@ struct AppData: Codable, Equatable {
     /// field to anything in here: a device still on an older version then says "Update this device first"
     /// and does not write the file — it would save it without the fields it does not know.
     var format = AppData.currentFormat
-    static let currentFormat = 4   // 7.3: 4, recipe step pictures, tips, while fermenting, spice amounts · 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos) · 7.0: 3, servings, CheckIn.ph, Batch.vegGrams
+    static let currentFormat = 5   // 7.5: 5, Step/CheckIn.photoNotes · 7.3: 4, recipe step pictures, tips, while fermenting, spice amounts · 6.0: 1, the first native format · 6.7: 2, pictures on Timeline lines (Step/CheckIn.photos) · 7.0: 3, servings, CheckIn.ph, Batch.vegGrams
     init() {}
     enum CodingKeys: String, CodingKey { case batches, presets, recipes, bakes, lessons, servings, settings, savedAt, format }
     init(from d: Decoder) throws {

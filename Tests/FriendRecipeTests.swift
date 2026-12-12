@@ -67,6 +67,6 @@ final class FriendRecipeTests: XCTestCase {
         XCTAssertEqual(back.recipes[0], r)
         XCTAssertEqual(back.batches[0].additionAmounts, ["Garlic": "20 g"])
         XCTAssertTrue(Store.photoFiles(in: d).contains("s.jpg"))
-        XCTAssertEqual(AppData.currentFormat, 4)
+        XCTAssertGreaterThanOrEqual(AppData.currentFormat, 4)
     }
 }

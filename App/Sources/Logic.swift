@@ -23,6 +23,8 @@ struct TimelineEntry: Equatable, Identifiable {
     var photos: [String] = []
     /// The acid reading of a taste test (7.0); nil = none.
     var ph: Double? = nil
+    /// 7.5: words for each picture, by file name.
+    var photoNotes: [String: String] = [:]
 }
 
 /// One picture of a jar's photo story (6.7): the file, the line it belongs to, and the words under it in the large view.
@@ -298,8 +300,8 @@ enum Logic {
     /// The jar's whole diary, oldest first. A line without a time ends its day; equal keys keep entry order.
     static func timelineEntries(_ b: Batch) -> [TimelineEntry] {
         var out: [TimelineEntry] = []
-        for s in b.steps { out.append(TimelineEntry(kind: .did, id: s.id, date: s.date, time: s.time, text: s.text, isBurp: s.kind == "burp", photos: s.photos)) }
-        for c in b.checkIns { out.append(TimelineEntry(kind: .taste, id: c.id, date: c.date, time: c.time, text: c.tasteNote, isBurp: false, photos: c.photos, ph: c.ph)) }
+        for s in b.steps { out.append(TimelineEntry(kind: .did, id: s.id, date: s.date, time: s.time, text: s.text, isBurp: s.kind == "burp", photos: s.photos, photoNotes: s.photoNotes)) }
+        for c in b.checkIns { out.append(TimelineEntry(kind: .taste, id: c.id, date: c.date, time: c.time, text: c.tasteNote, isBurp: false, photos: c.photos, ph: c.ph, photoNotes: c.photoNotes)) }
         func key(_ e: TimelineEntry) -> String { "\(e.date) \(e.time.isEmpty ? "99:99" : e.time)" }
         return out.enumerated().sorted { l, r in
             let a = key(l.element), c = key(r.element)

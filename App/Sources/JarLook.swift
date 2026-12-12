@@ -71,6 +71,29 @@ extension Logic {
         return out
     }
 
+    /// 7.5: the small words under a day's heading: "2 burps", "1 burp · 1 taste test · 2 steps".
+    static func daySummary(_ lines: [TimelineLine]) -> String {
+        let e = lines.map(\.entry)
+        let burps = e.filter { $0.kind == .did && $0.isBurp }.count
+        let tastes = e.filter { $0.kind == .taste }.count
+        let steps = e.filter { $0.kind == .did && !$0.isBurp }.count
+        func n(_ c: Int, _ one: String, _ many: String) -> String? { c == 0 ? nil : "\(c) \(c == 1 ? one : many)" }
+        return [n(burps, "burp", "burps"), n(tastes, "taste test", "taste tests"), n(steps, "step", "steps")].compactMap { $0 }.joined(separator: " \u{00b7} ")
+    }
+
+    /// 7.5: the words under a picture on the Timeline; "" when none were written.
+    static func photoNote(_ e: TimelineEntry, _ name: String) -> String {
+        (e.photoNotes[name] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 7.5: keeps only the notes of pictures the line still has, and drops empty ones.
+    static func cleanedPhotoNotes(_ notes: [String: String], photos: [String]) -> [String: String] {
+        notes.reduce(into: [:]) { out, kv in
+            let t = kv.value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if photos.contains(kv.key), !t.isEmpty { out[kv.key] = t }
+        }
+    }
+
     /// How far a fermenting jar is from its last taste test (or its start) to the next one: 0…1; nil when no taste test is planned.
     static func tasteProgress(_ b: Batch, now: Date = Date()) -> Double? {
         guard nextCheckDue(b) != nil, b.remindEveryDays > 0 else { return nil }

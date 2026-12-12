@@ -37,6 +37,9 @@ Notification (`AlarmPlan`): one per due jar, id `taste.<jarid>.<due day>`, at th
 - Changing a line: day, time (or none), words and (6.7) pictures; the line must have words or at least one picture (before 6.7 words could not be empty); line breaks become spaces; removing a picture only takes its name off the line.
 - `stepsText` (for Share and the spreadsheet's "What I did"): each Did line as "date time — words"; since 6.7 a line with pictures gets " (1 picture)" / " (2 pictures)" after its words and a picture-only line reads "date time — (1 picture)". The pictures themselves are not in the text or the spreadsheet. The same suffix is used in the Share text's Timeline.
 
+- **Day summary (7.5, `JarLook.daySummary`)**: the count under a day's band, parts joined with " · " in this order and left out when 0: burps (Did lines with `kind` "burp"), taste tests (check-ins), steps (Did lines that are not burps); "1 burp" / "2 burps", "1 taste test" / "2 taste tests", "1 step" / "2 steps"; a day always has at least one line, so it is never empty. Example: "1 burp · 1 taste test · 2 steps".
+- **Notes of pictures (7.5)**: `photoNote(entry, name)` is the trimmed words for that picture, "" when none. When a line is saved (Change this line), `cleanedPhotoNotes(notes, photos)` keeps only notes whose picture is still on the line and whose trimmed words are not empty: removing a picture drops its words; a field left empty (or only spaces/line breaks) stores nothing. Deleting a line deletes its notes with it. The picture files are kept as before. A note never changes a line's words, so a picture-only line stays picture-only. Photo story captions are unchanged (they use the line's words, not the picture notes).
+
 ## Burp alarm
 
 - **On** for a jar: it is Fermenting and its own choice (`burpAlarm`) says so; with no choice made, on only for the lid "Plain lid". So moving to the fridge, recording an outcome or deleting ends it.

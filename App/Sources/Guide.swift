@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.4"
+    static let appVersion = "7.5"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,15 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.5 (build 21)", date: "12 Dec 2026", lines: [
+            "New: a redesigned Timeline on a jar\u{2019}s page. Before: every line sat on one long rail, the day was a small heading, and pictures were small squares (60 pt). Now: each day starts with a full-width pale orange band: a big day number with the small word DAY under it, then the weekday (for example Saturday), the date (for example 12 December; the year only when it is not this year) and a count of that day (for example \u{201C}2 burps\u{201D} or \u{201C}1 burp \u{00B7} 1 taste test \u{00B7} 2 steps\u{201D}).",
+            "Changed: the timeline line now runs down a narrow strip at the left, under the day number, with one dot per line; the rest of the width is for the words and pictures. The dots mean the same as before: a filled orange dot is something you did, a green ring is a taste test.",
+            "Changed: each line shows its words as a heading (for example \u{201C}Burped the jar\u{201D}) with the time after it in grey. Tap the heading to change the line, as before.",
+            "Changed: pictures are bigger, 76 pt squares (before: 60), and stacked one under the other. Tap a picture to see it large, as before.",
+            "New: every picture can have its own words. Before: a line had one text for all its pictures. Now: to the right of each picture stand its words; a picture without words shows a grey \u{201C}Add a few words\u{201D}, and a tap on it opens Change this line. In Change this line, under Pictures, each picture has a field \u{201C}Words for this picture\u{201D}. When you remove a picture, its words go with it; empty words are not kept.",
+            "Changed: data format 5 (before: 4), because lines now keep the words of their pictures. A device that is still on 7.4 shows \u{201C}Update this device first\u{201D}: update the iPhone, iPad and Mac to 7.5. Your jars, recipes and pictures are untouched.",
+            "Unchanged: the days stay oldest first; the Log bar, Day by day and the photo story work as before.",
+        ]),
         Release(version: "7.4 (build 19)", date: "10 Dec 2026", lines: [
             "New: a link for a friend. Before: Send to a friend (recipe page) had two buttons, a PDF and a web-page file. Now: a third button, Make a link, which then becomes Send the link. The app puts the recipe\u{2019}s PDF into its own folder in your iCloud Drive and asks Apple for a download link; the share sheet then sends that link. Your friend, say Eva, taps it and gets the PDF (Apple shows a download page first). It costs nothing and needs no new account. When the device is not signed in to iCloud, or the upload takes too long, the card says why in red and the PDF button still works.",
             "New: ready-made steps for the jar\u{2019}s type. Before: the Step sheet (Log bar \u{203A} Step) showed all 12 built-in steps plus your own last 6, 18 buttons at once. Now: it guesses the type from the jar\u{2019}s name, vegetable and spices and shows 6 steps. Kimchi: Salt the leaves, Rest 2 h, Rinse 3 times, Made the paste, Mixed in the paste, Packed the jar. Sauerkraut: Cut, Weighed, Salted, Massaged, Packed, Weighed down. Pickles (in brine): Cut, Made the brine, Packed the jar, Poured in the brine, Weighed down, Closed the lid. Other: Weighed, Cut, Salted, Packed the jar, Weighed down, Closed the lid.",

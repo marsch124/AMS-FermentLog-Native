@@ -69,9 +69,16 @@ final class Store: ObservableObject {
         if isTestRun && args.contains("-lineSamplePhotos"), let i = data.batches.firstIndex(where: { $0.id == "b_sample_cabbage" }) {
             func pic(_ shade: Double) -> String { SamplePhoto.jpeg(shade: shade).map { addPhoto($0) } ?? "" }
             var b = data.batches[i]
-            if let j = b.steps.firstIndex(where: { $0.text.hasPrefix("Packed") }) { b.steps[j].photos = [pic(0), pic(0.3)] }
+            if let j = b.steps.firstIndex(where: { $0.text.hasPrefix("Packed") }) {
+                b.steps[j].photos = [pic(0), pic(0.3)]
+                b.steps[j].photoNotes = [b.steps[j].photos[0]: "Pressed down hard, brine over the top"]   // 7.5: the second stays without words
+            }
             if let d = b.checkIns.last?.date { b.steps.append(Step(date: d, time: "08:20", text: "", photos: [pic(0.9)])) }
-            if !b.checkIns.isEmpty { b.checkIns[b.checkIns.count - 1].photos = [pic(0.6)] }
+            if !b.checkIns.isEmpty {
+                let p = pic(0.6)
+                b.checkIns[b.checkIns.count - 1].photos = [p]
+                b.checkIns[b.checkIns.count - 1].photoNotes = [p: "Lots of small bubbles, smells sour"]
+            }
             data.batches[i] = b
         }
         // 7.3 pictures: "-friendRecipe" adds "r_sample_friend", the recipe Make a recipe builds from the sample Cabbage jar.

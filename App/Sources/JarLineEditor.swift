@@ -11,6 +11,8 @@ struct JarLineEditor: View {
     @State private var hasTime = true
     @State private var words = ""
     @State private var photos: [String] = []
+    /// 7.5: words for each picture, by its file name.
+    @State private var notes: [String: String] = [:]
     @State private var ph: Double?
     @State private var askDelete = false
     /// A line needs words or at least one picture (6.7).
@@ -29,7 +31,19 @@ struct JarLineEditor: View {
                 }
                 Section {
                     PhotoStrip(names: $photos, editable: true, area: .jars)
-                } header: { SectionHeading("Pictures", area: .jars) }
+                    ForEach(Array(photos.enumerated()), id: \.element) { i, name in
+                        HStack(alignment: .top, spacing: 10) {
+                            PhotoImage(url: store.photoURL(name))
+                                .frame(width: 44, height: 44)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            TextField("Words for this picture", text: Binding(get: { notes[name] ?? "" }, set: { notes[name] = $0 }), axis: .vertical)
+                                .lineLimit(1...4)
+                                .accessibilityIdentifier("jar-line-photo-note-\(i)")
+                        }
+                    }
+                } header: { SectionHeading("Pictures", area: .jars) } footer: {
+                    if !photos.isEmpty { Text("The words show beside each picture on the Timeline.") }
+                }
                 Section {
                     Button("Delete this line") { askDelete = true }.foregroundStyle(Theme.problem).accessibilityIdentifier("jar-line-delete")
                 }
@@ -54,6 +68,7 @@ struct JarLineEditor: View {
             if let t = Logic.date(fromDay: entry.date, time: entry.time), !entry.time.isEmpty { time = t } else { hasTime = entry.time.isEmpty ? false : true }
             words = entry.text
             photos = entry.photos
+            notes = entry.photoNotes
             ph = entry.ph
         }
     }
@@ -65,8 +80,10 @@ struct JarLineEditor: View {
         guard !w.isEmpty || !photos.isEmpty || (entry.kind == .taste && ph != nil) else { return }
         if entry.kind == .did, let i = n.steps.firstIndex(where: { $0.id == entry.id }) {
             n.steps[i].date = d; n.steps[i].time = t; n.steps[i].text = w; n.steps[i].photos = photos
+            n.steps[i].photoNotes = Logic.cleanedPhotoNotes(notes, photos: photos)
         } else if let i = n.checkIns.firstIndex(where: { $0.id == entry.id }) {
             n.checkIns[i].date = d; n.checkIns[i].time = t; n.checkIns[i].tasteNote = w; n.checkIns[i].photos = photos; n.checkIns[i].ph = ph
+            n.checkIns[i].photoNotes = Logic.cleanedPhotoNotes(notes, photos: photos)
         }
         store.save(n)
         Alarms.reschedule(store: store)

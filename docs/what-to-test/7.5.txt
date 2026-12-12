@@ -1,0 +1,22 @@
+New in 7.5: the Timeline on a jar's page looks different, and every picture can have its own words.
+
+iPhone and iPad:
+1. Open a jar with several days. Each day starts with a pale orange band: a big day number with DAY under it, the weekday ("Saturday"), the date ("12 December") and a count ("2 burps", "1 burp · 1 taste test · 2 steps"). Check the count is right.
+2. The line runs down a narrow strip at the left, a dot per line: orange dot = something you did, green ring = taste test.
+3. Each line shows its words as a heading ("Burped the jar") with the time in grey after it.
+4. A line with pictures: they are bigger and stacked. Tap one: it opens large, as before.
+5. A picture without words shows grey "Add a few words". Tap it: Change this line opens.
+6. In Change this line, under Pictures, type something in "Words for this picture". Save. The words stand to the right of the picture.
+7. Remove a picture in Change this line and Save. Then add it again: its old words must not come back.
+8. Clear a picture's words and Save: "Add a few words" is back.
+9. Check night mode and a long heading (does it wrap well next to the time?).
+10. Day order is oldest first. A date from a past year shows the year.
+11. Settings > How it works > Your jars and Signs in this app: new words about the band and "Add a few words".
+
+Mac:
+1. The same bands, strip and pictures. The add box under the Timeline is still there.
+2. Click a picture's "Add a few words": Change this line opens. Escape closes it without saving.
+
+Another device: if one still has 7.4, it says "Update this device first" until it is updated to 7.5 (data format 5). Update all three, then check the words appear everywhere.
+
+Please tell me if the band feels too loud, if the day number is hard to read, or if a count is wrong.

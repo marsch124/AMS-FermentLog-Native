@@ -301,6 +301,19 @@ enum Human {
         return (cal.component(.year, from: d) == cal.component(.year, from: now) ? short : long).string(from: d)
     }
 
+    /// 7.5: "2026-12-12" → "Saturday"; "" when the day cannot be read.
+    static func weekday(_ isoDay: String) -> String {
+        guard let d = iso.date(from: isoDay) else { return "" }
+        return out("EEEE").string(from: d)
+    }
+
+    /// 7.5: "2026-12-12" → "12 December" (with the year when it is not this year); unchanged when it cannot be read.
+    static func dayMonth(_ isoDay: String, now: Date = Date()) -> String {
+        guard let d = iso.date(from: isoDay) else { return isoDay }
+        let cal = Calendar(identifier: .gregorian)
+        return out(cal.component(.year, from: d) == cal.component(.year, from: now) ? "d MMMM" : "d MMMM yyyy").string(from: d)
+    }
+
     /// "today", "tomorrow", "in 3 days", "yesterday", "3 days ago" — nil when the day cannot be read.
     static func fromNow(_ isoDay: String, now: Date = Date()) -> String? {
         guard let d = iso.date(from: isoDay) else { return nil }

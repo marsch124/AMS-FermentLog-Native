@@ -29,7 +29,9 @@ struct JarDetailScreen: View {
         let status = Logic.batchStatus(b)
         return ScrollViewReader { reader in ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
+                if let p = Logic.headPhoto(b) { latestPicture(b, p) }   // 7.6: how the jar looks now, on top
                 hero(b, status)
+                JarActivityBlock(batch: b)   // 7.6
                 if !b.photos.isEmpty { PhotoStrip(names: .constant(b.photos), editable: false, area: .jars) }
                 facts(b)
                 if Logic.photoFlip(b).count >= 2 { dayByDay(b) }
@@ -81,7 +83,7 @@ struct JarDetailScreen: View {
         let days = Logic.dayNumber(b)
         return Hero(area: .jars) {
             HStack(alignment: .center, spacing: 12) {
-                headPicture(b)
+                if Logic.headPhoto(b) == nil { headPicture(b) }   // 7.6: a picture now sits large above
                 VStack(alignment: .leading, spacing: 3) {
                     Text(b.title).font(.title3.weight(.bold)).fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -100,6 +102,35 @@ struct JarDetailScreen: View {
                 Spacer(minLength: 0)
             }
         }
+    }
+
+    /// 7.6: the newest picture, large, at the top of the jar page, with the day on it; a tap opens the photo story there.
+    private func latestPicture(_ b: Batch, _ p: String) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
+        let story = Logic.photoStory(b)
+        let line = story.last.flatMap { s in Logic.timelineEntries(b).first { $0.id == s.entryID } }
+        let day = line.flatMap { Logic.dayNumber(of: $0.date, start: b.startDate) }
+        let label = [day.map { "Day \($0)" }, line.map { Human.weekday($0.date) }.flatMap { $0.isEmpty ? nil : $0 }, line.map(\.time).flatMap { $0.isEmpty ? nil : $0 }]
+            .compactMap { $0 }.joined(separator: " \u{00b7} ")
+        return Button { viewing = story.isEmpty ? 0 : viewer.count - 1 } label: {
+            Color.clear.frame(maxWidth: .infinity).aspectRatio(4 / 3, contentMode: .fit)
+                .overlay { PhotoImage(url: store.photoURL(p)).scaledToFill() }
+                .clipShape(shape)
+                .overlay(alignment: .bottomLeading) {
+                    HStack(spacing: 6) {
+                        Text(b.fermentKind.title).font(.caption.weight(.bold)).foregroundStyle(.white)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(b.color, in: Capsule())
+                        if !label.isEmpty { Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(.white) }
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 7)
+                    .background(.black.opacity(0.45), in: Capsule())
+                    .padding(10)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Newest picture of the jar\(label.isEmpty ? "" : ", " + label) — see it large")
+        .accessibilityIdentifier("jar-latest-photo")
     }
 
     /// What the head card's picture opens: the photo story when the picture came from the Timeline, else the jar's own pictures.

@@ -31,14 +31,14 @@ struct JarTimelineBlock: View {
                 Text("Nothing logged yet.").font(.subheadline).foregroundStyle(Theme.muted)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Logic.timelineDays(entries, start: batch.startDate)) { day in
+                    ForEach(Logic.newestFirst(Logic.timelineDays(entries, start: batch.startDate))) { day in   // 7.6: today on top
                         dayBand(day)
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(day.lines) { l in line(l, story: story) }
                         }
                         .padding(.vertical, 10)
                         .background(alignment: .topLeading) {   // the timeline line, down the strip under the day number
-                            Rectangle().fill(Area.jars.color.opacity(0.3)).frame(width: 2)
+                            Rectangle().fill(batch.color.opacity(0.3)).frame(width: 2)
                                 .padding(.leading, Self.rail / 2 - 1)
                         }
                     }
@@ -113,20 +113,25 @@ struct JarTimelineBlock: View {
                 Text(day.day.map(String.init) ?? "\u{2013}").font(.title2.weight(.bold)).monospacedDigit()
                 Text("DAY").font(.caption2.weight(.bold)).kerning(0.5)
             }
-            .foregroundStyle(Area.jars.color)
+            .foregroundStyle(batch.color)
             .frame(width: Self.rail)
             VStack(alignment: .leading, spacing: 0) {
                 Text(weekday.isEmpty ? date : weekday).font(.headline).foregroundStyle(Theme.ink)
                 Text([weekday.isEmpty ? "" : date, summary].filter { !$0.isEmpty }.joined(separator: " \u{00b7} "))
                     .font(.caption).foregroundStyle(Theme.muted)
+                if let n = day.day {   // 7.6: what happens in the jar that day
+                    Text(Logic.whatHappens(day: n, kind: batch.fermentKind))
+                        .font(.caption).italic().foregroundStyle(batch.color)
+                        .accessibilityIdentifier("jar-timeline-happens-\(n)")
+                }
             }
             Spacer(minLength: 0)
         }
         .padding(.vertical, 6)
         
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Area.jars.color.opacity(0.13))
-        .overlay(alignment: .top) { Rectangle().fill(Area.jars.color.opacity(0.35)).frame(height: 0.5) }
+        .background(batch.color.opacity(0.13))
+        .overlay(alignment: .top) { Rectangle().fill(batch.color.opacity(0.35)).frame(height: 0.5) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("jar-timeline-day-\(day.date)")
@@ -203,7 +208,7 @@ struct JarTimelineBlock: View {
             if kind == .taste {
                 Circle().stroke(Theme.ok, lineWidth: 2.5).frame(width: 10, height: 10)
             } else {
-                Circle().fill(Area.jars.color).frame(width: 10, height: 10)
+                Circle().fill(batch.color).frame(width: 10, height: 10)
             }
         }
         .accessibilityHidden(true)

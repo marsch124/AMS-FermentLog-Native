@@ -27,6 +27,10 @@ struct JarRow: View {
             Spacer(minLength: 0)
         }
         .card(padding: 8)
+        .overlay(alignment: .leading) {   // 7.6: the jar's own colour (its kind of ferment)
+            UnevenRoundedRectangle(topLeadingRadius: Look.radius, bottomLeadingRadius: Look.radius, style: .continuous)
+                .fill(batch.color).frame(width: 5)
+        }
         .contentShape(Rectangle())
     }
 
@@ -34,8 +38,8 @@ struct JarRow: View {
         if let p = Logic.headPhoto(batch) {     // 6.7: the newest Timeline picture, else the jar's own first
             PhotoImage(url: store.photoURL(p)).frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         } else {
-            Mark(.jar).frame(width: 28, height: 28).foregroundStyle(Area.jars.color)
-                .frame(width: 48, height: 48).background { TileBack(area: .jars) }
+            Mark(.jar).frame(width: 28, height: 28).foregroundStyle(batch.color)
+                .frame(width: 48, height: 48).background { TileBack(area: .jars, tint: batch.color) }
         }
     }
 }

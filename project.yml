@@ -30,9 +30,14 @@ targets:
     sources:
       - path: App/Sources
       - path: App/Resources
+      - path: Shared
     dependencies:
       - package: AMSIcons
       - package: AMSKeys
+      # 7.7: the Home Screen widget, iPhone and iPad only.
+      - target: AMSFermentLogWidget
+        destinationFilters: [iOS]
+        embed: true
     entitlements:
       path: App/Config/AMSFermentLog.entitlements
       properties:
@@ -69,6 +74,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: The camera takes pictures of your jars, bakes and recipes.
         # 6.9: press and hold the app icon on the iPhone/iPad Home Screen (QuickActions.swift). The Mac ignores these.
+        # 7.7: amsfermentlog://jar/<id> opens a jar (the Jars widget).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.schabbauer.AMSFermentLog
+            CFBundleURLSchemes: [amsfermentlog]
         UIApplicationShortcutItems:
           - UIApplicationShortcutItemType: com.schabbauer.AMSFermentLog.burp
             UIApplicationShortcutItemTitle: Burp
@@ -93,6 +102,34 @@ targets:
             NSUbiquitousContainerIsDocumentScopePublic: false
             NSUbiquitousContainerName: FermentLog
             NSUbiquitousContainerSupportedFolderLevels: Any
+  AMSFermentLogWidget:
+    type: app-extension
+    supportedDestinations: [iOS]
+    sources:
+      - path: Widget
+      - path: Shared
+    entitlements:
+      path: Widget/AMSFermentLogWidget.entitlements
+      properties:
+        # No App Group: the widget and the app share through the Keychain (Shared/WidgetBridge.swift).
+        keychain-access-groups: [$(AppIdentifierPrefix)com.schabbauer.AMSFermentLog]
+    settings:
+      base:
+        PRODUCT_NAME: AMSFermentLogWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSFermentLog.Widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Widget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: FermentLog Jars
+        CFBundleName: AMSFermentLogWidget
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   AMSFermentLogTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS]

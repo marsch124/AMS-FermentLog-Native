@@ -228,6 +228,7 @@ final class Store: ObservableObject {
         }
         if let err { problem = err.localizedDescription }
         data = toWrite
+        publishWidgetSnapshot()   // 7.7: the Jars widget
         if held { refreshCloudState(); return }
         noteSave(problem)
         dailySafetyCopy()

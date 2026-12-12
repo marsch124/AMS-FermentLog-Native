@@ -21,13 +21,13 @@ extension Logic {
         return out
     }
 
-    /// A picture taken in the middle of a step: it joins the newest "What I did" line when that was written
-    /// within the last 10 minutes on the same day, else it becomes a picture-only line of its own.
+    /// A picture taken in the middle of a step: it joins the newest "What I did" line — a burp too (7.6) — when that
+    /// was written within the last 10 minutes on the same day, else it becomes a picture-only line of its own.
     static func addingPicture(to b: Batch, photos: [String], at now: Date) -> Batch {
         guard !photos.isEmpty else { return b }
         var n = b
         let day = isoDay(now)
-        if let i = n.steps.indices.last(where: { n.steps[$0].kind != "burp" }),
+        if let i = n.steps.indices.last,
            n.steps[i].date == day, let when = date(fromDay: day, time: n.steps[i].time), !n.steps[i].time.isEmpty,
            now.timeIntervalSince(when) >= 0, now.timeIntervalSince(when) <= 600 {
             n.steps[i].photos += photos
@@ -50,7 +50,10 @@ struct JarLogBar: View {
     let batch: Batch
     @State private var sheet: TimelineKind?
     @State private var picked: [PhotosPickerItem] = []
+    @State private var showLibrary = false
     @State private var showCamera = false
+    /// 7.6: the pictures just added, waiting for "A few words?".
+    @State private var wordsFor: PhotoWords?
 
     var body: some View {
         HStack(spacing: Theme.tight) {
@@ -76,8 +79,26 @@ struct JarLogBar: View {
             CameraPicker { data in addPictures([store.addPhoto(data)].filter { !$0.isEmpty }) }.ignoresSafeArea()
         }
         #endif
+        .sheet(item: $wordsFor) { w in PhotoWordsSheet(batchID: batch.id, names: w.names) }
+        .onReceive(NotificationCenter.default.publisher(for: .openJarCamera)) { n in openCameraIfMine(n.object as? String) }
+        .onAppear { openCameraIfMine(Alarms.cameraForJar) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("jar-log-bar")
+    }
+
+    /// 7.6: "Burped + picture" on the burp alarm opens this jar's page and then the camera.
+    private func openCameraIfMine(_ id: String?) {
+        guard let id, id == batch.id else { return }
+        Alarms.cameraForJar = nil
+        openPicture()
+    }
+
+    /// The camera where there is one, else the photo library sheet.
+    private func openPicture() {
+        #if os(iOS)
+        if UIImagePickerController.isSourceTypeAvailable(.camera) { showCamera = true; return }
+        #endif
+        showLibrary = true
     }
 
     @ViewBuilder private var picture: some View {
@@ -91,8 +112,9 @@ struct JarLogBar: View {
     }
 
     private var pickerButton: some View {
-        PhotosPicker(selection: $picked, maxSelectionCount: 6, matching: .images) { label("Picture") }
+        Button { showLibrary = true } label: { label("Picture") }
             .buttonStyle(.plain)
+            .photosPicker(isPresented: $showLibrary, selection: $picked, maxSelectionCount: 6, matching: .images)
             .accessibilityIdentifier("jar-log-picture")
     }
 
@@ -113,6 +135,7 @@ struct JarLogBar: View {
         let now = Date()
         store.save(Logic.addingPicture(to: b, photos: names, at: now))
         store.showToast("Picture added \(Logic.clock(now))", undo: { store.save(old) })
+        wordsFor = PhotoWords(names: names)   // 7.6: "A few words?" at once
     }
 
     private func burped() {
@@ -124,7 +147,9 @@ struct JarLogBar: View {
         store.save(n)
         if let sound = BurpSounds.next() { BurpPlayer.play(sound) }
         Alarms.reschedule(store: store)
-        store.showToast("Burp logged \(Logic.clock(now))", undo: { store.save(old); Alarms.reschedule(store: store) })
+        store.showToast("Burp logged \(Logic.clock(now))",
+                        action: ToastAction(title: "Add picture", id: "toast-add-picture") { openPicture() },   // 7.6
+                        undo: { store.save(old); Alarms.reschedule(store: store) })
     }
 }
 
@@ -225,6 +250,85 @@ struct JarLogSheet: View {
         store.save(n)
         Alarms.reschedule(store: store)
         store.showToast("\(kind == .did ? "Step" : "Taste test") logged \(Logic.clock(now))", undo: { store.save(b); Alarms.reschedule(store: store) })
+        dismiss()
+    }
+}
+
+/// 7.6: the pictures just added from the Log bar, for "A few words?".
+struct PhotoWords: Identifiable { let id = UUID(); let names: [String] }
+
+extension Logic {
+    /// 7.6: writes the words for pictures just added, on whichever line now holds them; empty words change nothing.
+    static func settingPhotoWords(_ b: Batch, words: [String: String]) -> Batch {
+        var n = b
+        for (name, w) in words {
+            let t = w.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !t.isEmpty else { continue }
+            if let i = n.steps.firstIndex(where: { $0.photos.contains(name) }) { n.steps[i].photoNotes[name] = t }
+            else if let i = n.checkIns.firstIndex(where: { $0.photos.contains(name) }) { n.checkIns[i].photoNotes[name] = t }
+        }
+        if n != b { n.modifiedAt = Date() }
+        return n
+    }
+}
+
+/// 7.6: right after a picture from the Log bar — the picture and a field for its words. Skip leaves it without words.
+struct PhotoWordsSheet: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    let batchID: String
+    let names: [String]
+    @State private var words: [String: String] = [:]
+    @FocusState private var focus: Int?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.gap) {
+                    Text("What do you see? The words show beside the picture on the Timeline.")
+                        .font(.subheadline).foregroundStyle(Theme.muted)
+                    ForEach(Array(names.enumerated()), id: \.element) { i, name in
+                        HStack(alignment: .top, spacing: 10) {
+                            PhotoImage(url: store.photoURL(name))
+                                .frame(width: 76, height: 76)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            TextField("Bubbles, colour, smell…", text: Binding(get: { words[name] ?? "" }, set: { words[name] = $0 }), axis: .vertical)
+                                .lineLimit(2...5).fieldBox()
+                                .focused($focus, equals: i)
+                                .accessibilityIdentifier("photo-words-\(i)")
+                        }
+                    }
+                }
+                .padding()
+            }
+            .background(Theme.bg)
+            .navigationTitle("A few words?")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Skip") { dismiss() }.keyboardShortcut(.cancelAction).accessibilityIdentifier("photo-words-skip")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .buttonStyle(.borderedProminent).tint(Area.jars.color)
+                        .accessibilityIdentifier("photo-words-save")
+                }
+            }
+            .onAppear { focus = 0 }
+        }
+        .presentationDetents([.medium, .large])
+        #if os(macOS)
+        .frame(minWidth: 460, minHeight: 320)
+        #endif
+    }
+
+    private func save() {
+        if let b = store.data.batch(batchID) {
+            let n = Logic.settingPhotoWords(b, words: words)
+            if n != b { store.save(n) }
+        }
         dismiss()
     }
 }

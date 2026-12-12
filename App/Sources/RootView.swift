@@ -290,6 +290,12 @@ struct ToastView: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(toast.text).font(.subheadline)
+            if let a = toast.action {   // 7.6
+                Button(a.title) { store.hideToast(); a.run() }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Area.jars.color)
+                    .accessibilityIdentifier(a.id)
+            }
             if let undo = toast.undo {
                 Button("Undo") { undo(); store.hideToast() }
                     .font(.subheadline.weight(.bold))

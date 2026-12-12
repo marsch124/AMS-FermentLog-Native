@@ -12,6 +12,8 @@ enum Alarms {
 
     /// A jar route that arrived (notification tap) before any screen was listening; the app picks it up on becoming active.
     static var pendingRoute: Route?
+    /// 7.6: "Burped + picture" — the jar whose page should open the camera once it is on the screen.
+    static var cameraForJar: String?
     fileprivate static weak var store: Store?
     private static let delegate = AlarmDelegate()
     private static var didSetUp = false
@@ -26,8 +28,9 @@ enum Alarms {
         guard !quiet, !didSetUp else { return }
         didSetUp = true
         let burped = UNNotificationAction(identifier: "BURPED", title: "Burped", options: [])
+        let withPicture = UNNotificationAction(identifier: "BURPED_PICTURE", title: "Burped + picture", options: [.foreground])   // 7.6
         center.setNotificationCategories([
-            UNNotificationCategory(identifier: "BURP", actions: [burped], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "BURP", actions: [burped, withPicture], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "TASTE", actions: [], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: AlarmPlan.burpedCategory, actions: [], intentIdentifiers: [], options: []),
         ])
@@ -159,6 +162,18 @@ enum Alarms {
             store.saveNow()          // on disk before the system suspends the app
             await apply(store: store)
             await playBurp(batchID: b.id, jarTitle: b.title)
+        } else if action == "BURPED_PICTURE" {   // 7.6: log the burp, open the jar, then the camera
+            guard var b = store.data.batch(batchID) else { return }
+            Logic.burped(&b, at: Date())
+            store.save(b)
+            store.saveNow()
+            await apply(store: store)
+            cameraForJar = b.id
+            pendingRoute = .jar(b.id)
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            deliverPendingRoute()
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            NotificationCenter.default.post(name: .openJarCamera, object: b.id)
         } else if action == UNNotificationDefaultActionIdentifier, !batchID.isEmpty {
             pendingRoute = .jar(batchID)
             // Give a window that is still starting a moment to begin listening, then offer it.

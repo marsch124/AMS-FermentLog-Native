@@ -475,11 +475,11 @@ final class Store: ObservableObject {
 
     // MARK: The toast — one line at the bottom, with Undo
 
-    func showToast(_ text: String, undo: (() -> Void)? = nil) {
+    func showToast(_ text: String, action: ToastAction? = nil, undo: (() -> Void)? = nil) {
         toastWork?.cancel()
-        withAnimation { toast = Toast(text: text, undo: undo) }
+        withAnimation { toast = Toast(text: text, action: action, undo: undo) }
         toastWork = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            try? await Task.sleep(nanoseconds: action == nil ? 4_000_000_000 : 7_000_000_000)   // 7.6: longer with a button
             guard !Task.isCancelled else { return }
             self?.hideToast()
         }
@@ -487,9 +487,17 @@ final class Store: ObservableObject {
     func hideToast() { toastWork?.cancel(); withAnimation { toast = nil } }
 }
 
+/// 7.6: a second button on the message, e.g. "Add picture" after a burp.
+struct ToastAction {
+    let title: String
+    let id: String
+    let run: () -> Void
+}
+
 struct Toast: Equatable, Identifiable {
     let id = UUID()
     let text: String
+    var action: ToastAction? = nil
     let undo: (() -> Void)?
     static func == (a: Toast, b: Toast) -> Bool { a.id == b.id }
 }

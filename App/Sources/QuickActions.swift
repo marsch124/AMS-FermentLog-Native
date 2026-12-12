@@ -36,6 +36,8 @@ extension Notification.Name {
     static let quickAction = Notification.Name("quickAction")
     /// Asks an open jar page to show its Timeline (Taste test action).
     static let showTimeline = Notification.Name("showTimeline")
+    /// 7.6: open the camera on this jar's page (object: the jar's id).
+    static let openJarCamera = Notification.Name("openJarCamera")
 }
 
 extension Logic {

@@ -32,6 +32,7 @@ struct JarDetailScreen: View {
         return ScrollViewReader { reader in ScrollView {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 if let p = Logic.headPhoto(b) { latestPicture(b, p) }   // 7.6: how the jar looks now, on top
+                if Logic.flipBookFrames(b).count >= 2 { FlipBookButton(batch: b) }   // 7.6
                 hero(b, status)
                 JarActivityBlock(batch: b)   // 7.6
                 if !b.photos.isEmpty { PhotoStrip(names: .constant(b.photos), editable: false, area: .jars) }

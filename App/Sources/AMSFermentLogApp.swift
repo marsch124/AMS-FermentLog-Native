@@ -14,6 +14,13 @@ struct AMSFermentLogApp: App {
         WindowGroup(id: "main") {
             RootView()
                 .environmentObject(store)
+                #if os(iOS)
+                .onOpenURL { url in   // 7.7: a tap on a jar in the Jars widget
+                    guard let id = WidgetBridge.jarID(from: url) else { return }
+                    Alarms.pendingRoute = .jar(id)
+                    Task { try? await Task.sleep(nanoseconds: 600_000_000); Alarms.deliverPendingRoute() }
+                }
+                #endif
                 #if os(macOS)
                 .modifier(AllKeysMacKey())   // 7.2: ⇧⌘? (the menu key is taken by macOS); a fixed modifier, never conditional at run time
                 #endif
@@ -21,7 +28,7 @@ struct AMSFermentLogApp: App {
         // Alarm hooks sit on the scene, never on the window's view (a Mac trap). `initial: true` = once at launch.
         .onChange(of: phase, initial: true) { _, now in
             Alarms.setUp(store: store)
-            if now == .active { Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
+            if now == .active { store.drainWidgetBurps(); store.publishWidgetSnapshot(); Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
         }
         .onChange(of: store.data) { _, _ in Alarms.reschedule(store: store) }
         .onChange(of: store.device) { _, _ in Alarms.reschedule(store: store) }

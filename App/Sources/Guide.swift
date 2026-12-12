@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.5"
+    static let appVersion = "7.6"
 
     struct Release: Identifiable {
         let version: String

@@ -1,15 +1,27 @@
 import SwiftUI
 
-/// 7.6: every jar has the colour of its kind of ferment — its tile, day bands, dots and flip book use it.
-/// Kimchi red, sauerkraut golden, pickles green, other plum. Never teal. Readable by day and by night.
+/// 7.6.1: each kind of ferment has a colour that is used ONLY on a chip with the kind's name ("Kimchi"),
+/// so it can never be read as something else. Raspberry, mustard, olive, indigo — hues used nowhere else in the app;
+/// white words on them read by day and by night. Never teal.
 extension Logic.FermentKind {
     var color: Color {
         switch self {
-        case .kimchi: Color(light: 0xC8402E, dark: 0xF0705C)
-        case .sauerkraut: Color(light: 0xB7860B, dark: 0xE8B83A)
-        case .pickles: Color(light: 0x3F8A35, dark: 0x7CC46E)
-        case .other: Color(light: 0x8A4A8C, dark: 0xC88BCB)
+        case .kimchi: Color(light: 0xC2346E, dark: 0xC2346E)
+        case .sauerkraut: Color(light: 0x8F7200, dark: 0x8F7200)
+        case .pickles: Color(light: 0x627519, dark: 0x627519)
+        case .other: Color(light: 0x4F5FB0, dark: 0x4F5FB0)
         }
+    }
+}
+
+/// 7.6.1: the kind's name on its own colour — the only place the kind colour appears.
+struct KindChip: View {
+    let kind: Logic.FermentKind
+    var body: some View {
+        Text(kind.title).font(.caption.weight(.bold)).foregroundStyle(.white)
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(kind.color, in: Capsule())
+            .accessibilityIdentifier("kind-chip-\(kind.rawValue)")
     }
 }
 
@@ -18,8 +30,8 @@ extension Batch {
     var fermentKind: Logic.FermentKind {
         UserDefaults.standard.string(forKey: "stepKind-\(id)").flatMap(Logic.FermentKind.init(rawValue:)) ?? Logic.guessKind(self)
     }
-    /// 7.6: the jar's own colour.
-    var color: Color { fermentKind.color }
+    /// 7.6.1: back to the Jars part's orange everywhere (Timeline, Activity, flip book); the kind shows on a KindChip.
+    var color: Color { Area.jars.color }
 }
 
 extension Color {

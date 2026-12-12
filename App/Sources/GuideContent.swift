@@ -264,7 +264,7 @@ enum GuideContent {
             .plain("On the Timeline: a filled dot in the jar’s colour is something you did, a green ring is a taste test, and a pH figure is green at 4.6 or lower and amber above it."),
             .plain("Band with a big number and DAY: one day of the ferment on the Timeline, counted from the start day as Day 1; its colour is the jar’s colour."),
             .plain("Grey “Add a few words” beside a picture: tap it to write words for that picture."),
-            .plain("A coloured stripe at the left of a jar in the list, and the jar’s colour on its page, is its kind of ferment: red kimchi, golden sauerkraut, green pickles, plum anything else. It never shows the state."),
+            .plain("A small coloured chip with a word beside a jar’s name is its kind of ferment: Kimchi raspberry, Sauerkraut mustard, Pickles olive, Other indigo. These colours appear only on these chips, always with the word."),
             .plain("An arrow beside Rising, At its peak or Settling — taste soon on the Activity card: up = the jar is getting busier, right = at its peak, down = settling, taste it soon."),
             .plain("A cog is Settings (the tab at the bottom, or in the side list)."),
             .plain("Burped button on the widget: logs a burp for that jar without opening the app."),

@@ -1,0 +1,4 @@
+7.6.1 — kind chips
+iPhone: Jars list — each jar has a small chip beside its name (Kimchi, Sauerkraut, Pickles, Other); no stripe at the left. Jar page — the chip sits on the large picture; day bands and dots are orange. Day and night.
+Widget: names in normal text with a kind chip; Burped button orange.
+Mac: same chips in the jar list.

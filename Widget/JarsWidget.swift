@@ -42,14 +42,15 @@ struct JarsProvider: TimelineProvider {
     }
 }
 
-/// The jar's own colour (copied from the app's JarColour.swift; the widget cannot read the app's settings).
+/// 7.6.1: the app's Jars orange; the kind of ferment shows as a chip with its name (KindChip in the app).
 enum JarTint {
-    static func color(_ kind: String) -> Color {
+    static let orange = dyn(0xE8722C, 0xD9651F)
+    static func kind(_ kind: String) -> (String, Color) {
         switch kind {
-        case "kimchi": dyn(0xC8402E, 0xF0705C)
-        case "sauerkraut": dyn(0xB7860B, 0xE8B83A)
-        case "pickles": dyn(0x3F8A35, 0x7CC46E)
-        default: dyn(0x8A4A8C, 0xC88BCB)
+        case "kimchi": ("Kimchi", dyn(0xC2346E, 0xC2346E))
+        case "sauerkraut": ("Sauerkraut", dyn(0x8F7200, 0x8F7200))
+        case "pickles": ("Pickles", dyn(0x627519, 0x627519))
+        default: ("Other", dyn(0x4F5FB0, 0x4F5FB0))
         }
     }
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -66,7 +67,7 @@ struct BurpedButton: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .foregroundStyle(.white)
-                .background(JarTint.color(jar.kind), in: Capsule())
+                .background(JarTint.orange, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -77,7 +78,13 @@ struct JarLine: View {
     let now: Date
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(jar.name).font(.subheadline.weight(.semibold)).foregroundStyle(JarTint.color(jar.kind)).lineLimit(1)
+            HStack(spacing: 4) {
+                Text(jar.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                let k = JarTint.kind(jar.kind)
+                Text(k.0).font(.caption2.weight(.bold)).foregroundStyle(.white)
+                    .padding(.horizontal, 5).padding(.vertical, 1)
+                    .background(k.1, in: Capsule())
+            }
             HStack(spacing: 4) {
                 if let d = jar.dayNumber(now: now) { Text("Day \(d)") }
                 if let n = jar.nextBurp(now: now) {

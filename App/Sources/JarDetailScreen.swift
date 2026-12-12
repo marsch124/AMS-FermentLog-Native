@@ -98,7 +98,10 @@ struct JarDetailScreen: View {
                     }
                     Text(sinceLine(b)).font(.caption).foregroundStyle(Look.heroSoft)
                     if let due = Logic.nextCheckDue(b) {
-                        ProgressLine(share: Logic.tasteProgress(b) ?? 0, area: .jars).padding(.top, 2)
+                        Text("Until the next taste test").font(.caption2.weight(.semibold)).foregroundStyle(Look.heroSoft)   // 7.6.1: says what the line is
+                            .padding(.top, 2)
+                        ProgressLine(share: Logic.tasteProgress(b) ?? 0, area: .jars)
+                            .accessibilityLabel("Until the next taste test")
                         Text(dueLine(b, due)).font(.caption.weight(.semibold))
                             .foregroundStyle(Logic.isCheckDue(b) ? Color.white : Look.heroSoft)
                             .accessibilityIdentifier("jar-due")
@@ -123,9 +126,7 @@ struct JarDetailScreen: View {
                 .clipShape(shape)
                 .overlay(alignment: .bottomLeading) {
                     HStack(spacing: 6) {
-                        Text(b.fermentKind.title).font(.caption.weight(.bold)).foregroundStyle(.white)
-                            .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(b.color, in: Capsule())
+                        KindChip(kind: b.fermentKind)
                         if !label.isEmpty { Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(.white) }
                     }
                     .padding(.horizontal, 10).padding(.vertical, 7)

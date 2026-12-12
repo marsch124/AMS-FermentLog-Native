@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.6"
+    static let appVersion = "7.6.1"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,13 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.6.1 (build 23)", date: "12 Dec 2026", lines: [
+            "Changed: the kind of ferment is now a small chip with its name beside the jar\u{2019}s name \u{2014} Kimchi, Sauerkraut, Pickles or Other \u{2014} on the jar list, on the large picture of the jar page and in the widget. Before (7.6): a coloured stripe at the left of the jar with no word.",
+            "Changed: new colours for the kinds, used nowhere else in the app: Kimchi raspberry, Sauerkraut mustard, Pickles olive, Other indigo. Before: red, golden, green and plum, which also meant problem, Bakes, Done and Insights.",
+            "Changed: the Timeline\u{2019}s day bands, dots and line, the Activity curve, the flip book and Side by side are back in the Jars orange. Before (7.6): the jar\u{2019}s kind colour.",
+            "Changed: the widget shows each jar\u{2019}s name in normal text with its kind chip, and the Burped button in orange.",
+            "New: the line in the orange head card of a jar now has a label above it, \u{201C}Until the next taste test\u{201D}. It fills from the last taste test (or the start) and is full when a taste test is due. Before: the line had no words.",
+        ]),
         Release(version: "7.6 (build 22)", date: "12 Dec 2026", lines: [
             "New: a picture joins the burp. Before: a picture taken within 10 minutes of Burped became a separate \u{201C}Picture\u{201D} line. Now: it joins that \u{201C}Burped the jar\u{201D} line, as a picture already joined a step you wrote.",
             "New: Add picture on the burp message. Before: the message \u{201C}Burp logged 16:53\u{201D} had only Undo, and went away after 4 seconds. Now: an orange Add picture button stands beside Undo and opens the camera (or the picture list on the Mac); a message with a button stays 7 seconds, one without stays 4.",

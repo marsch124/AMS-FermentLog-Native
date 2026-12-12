@@ -1,0 +1,27 @@
+New in 7.6: every kind of ferment has its colour, the jar's page opens with its newest picture, a flip book, a widget, and pictures can have words right away.
+
+iPhone and iPad:
+1. Jars list: each jar has a stripe at the left edge. Kimchi red, sauerkraut golden, pickles green, anything else plum. Start a jar named "Kimchi" and check; in Step, switch the chip to Pickles and check the colour follows (on this device only).
+2. Open a jar. Tap Burped: the message "Burp logged 16:53" has an orange Add picture beside Undo, and stays about 7 seconds. Tap Add picture: the camera opens.
+3. Take a picture within 10 minutes of Burped: it joins the "Burped the jar" line (no separate "Picture" line).
+4. Tap Picture in the Log bar and take one: a half sheet "A few words?" shows the picture with a field. Type something, Save: the words show beside the picture on the Timeline. Try Skip too.
+5. Burp alarm: when a burp reminder comes, press and hold it. Two buttons: Burped and Burped + picture. The second logs the burp, opens the jar and the camera.
+6. Jar page: the newest picture is large at the top (4:3) with "Sauerkraut · Day 3 · Saturday · 08:20". The head card has no small picture when there is one. Tap the big picture: it opens large.
+7. With pictures on 2 or more days: "Play flip book" under it. Play, Pause, the three speeds, the slider, the "3 of 12" count. Share, then Share video: the video plays in Photos or Messages.
+8. More > Flip book works the same; with one picture day it says "Take a picture on two or more days to see the jar change."
+9. Timeline: today on top, newest line first in a day. Each band is in the jar's colour with a line under the count ("Bubbles are at their busiest — burp often."). The taste-test ring is still green.
+10. Activity card: a curve and one word with an arrow (Rising, At its peak, Settling — taste soon). Does the word fit the jar? It needs 2 or more days with burps or bubble words.
+11. More > Compare with…: pick a jar, "Side by side" shows two columns by Day.
+12. Widget: add "Jars" to the Home Screen, small and medium. Tap Burped on a jar without opening the app; open FermentLog: the burp is in that jar's Timeline once. Tap a row: that jar opens.
+13. The Settings tab sign is a cog (no longer a sun).
+14. Settings > How it works: "A jar's page", "Log while you make it", the new part "Flip book, Compare and the widget" and "Signs in this app". The pictures of the jar page still show the old look.
+15. Check night mode: the four colours, stripe, band and curve are readable.
+
+Mac:
+1. The same stripe and colours, big picture, Activity card, newest-first Timeline.
+2. Flip book opens as a large sheet; Escape closes it. Compare with… works. No widget on the Mac.
+3. Add picture on the burp message opens the picture list. A few words? appears after pictures from the Log bar.
+
+Another device: the data format is still 5, so a device on 7.5 keeps working. The colour of a jar is chosen per device (Step sheet), so two devices may show a different colour for the same jar until both guess the same kind.
+
+Please tell me if green pickles are confused with the green Done tile or taste ring, if golden sauerkraut looks too like Bakes, or if the widget's Burped button is easy to hit by mistake.

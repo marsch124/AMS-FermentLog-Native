@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 import AppIntents
 
-// 7.7: the "Jars" Home Screen widget. Small = the jar most due; medium = up to 3. "Burped" logs a burp without opening the app.
+// 7.6: the "Jars" Home Screen widget. Small = the jar most due; medium = up to 3. "Burped" logs a burp without opening the app.
 
 struct BurpedIntent: AppIntent {
     static var title: LocalizedStringResource = "Burped"

@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.7"
+    static let appVersion = "7.7.1"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,9 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.7.1 (build 25)", date: "15 Dec 2026", lines: [
+            "Fixed: the little pictures in the tab bar (Jars, Book, New, Chart, Settings) were drawn afresh every time the screen updated. On the Mac this can make the app redraw itself without end, keep the processor busy and close menus before you can pick. Each picture is now drawn once and kept, so the app stays calm.",
+        ]),
         Release(version: "7.7 (build 24)", date: "12 Dec 2026", lines: [
             "New: the bar at the bottom of a jar\u{2019}s page is redesigned (\u{201C}Burp shutter\u{201D}). Before: four equal orange buttons with only a word (Picture, Step, Taste, Burped). Now: one rounded frosted bar, lower than before.",
             "New: Burped is a round orange button in the middle, inside a ring and raised above the bar, with three rising bubbles as its sign. It gives a little when pressed and you feel a short tap. Above it a small label counts today\u{2019}s burps, for example \u{201C}2 today\u{201D} (none shown before the first burp of the day).",

@@ -143,7 +143,19 @@ struct Mark: View {
 
 extension Mark {
     /// The mark as a template picture — a tab bar only takes pictures, not shapes.
+    /// 7.7.1: each picture is drawn ONCE and kept. A fresh picture on every pass looks "new" to the Mac,
+    /// which rebuilds the tab bar, which asks for a fresh picture again — an endless loop (found in
+    /// AMS Subscriptions 1.42.5: 105 % processor, menus closing before a pick).
+    @MainActor private static var drawn: [String: Image] = [:]
+    @MainActor static var drawnCount: Int { drawn.count }
     @MainActor static func image(_ kind: MarkKind, size: CGFloat = 26) -> Image {
+        let key = "\(kind.rawValue)-\(size)"
+        if let kept = drawn[key] { return kept }
+        let made = render(kind, size: size)
+        drawn[key] = made
+        return made
+    }
+    @MainActor private static func render(_ kind: MarkKind, size: CGFloat) -> Image {
         let r = ImageRenderer(content: Mark(kind).foregroundStyle(.black).frame(width: size, height: size))
         r.scale = 3
         #if canImport(UIKit)
@@ -156,6 +168,13 @@ extension Mark {
 
     /// The New tab: a full-colour round button with a white plus (not a template, so the bar keeps its colour).
     @MainActor static func newButtonImage(size: CGFloat = 30) -> Image {
+        let key = "new-\(size)"
+        if let kept = drawn[key] { return kept }
+        let made = renderNewButton(size: size)
+        drawn[key] = made
+        return made
+    }
+    @MainActor private static func renderNewButton(size: CGFloat) -> Image {
         let view = ZStack {
             Circle().fill(Area.jars.fill)
             Mark(.plus).foregroundStyle(.white).frame(width: size * 0.62, height: size * 0.62)

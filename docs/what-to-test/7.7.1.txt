@@ -1,0 +1,3 @@
+7.7.1 — calmer app
+Mac: open FermentLog, switch tabs, open a menu — it stays open and the Mac stays quiet.
+iPhone/iPad: tab bar pictures look as before.

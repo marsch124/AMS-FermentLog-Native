@@ -43,7 +43,7 @@ Every type decodes tolerantly: a missing key takes its default, an unknown key i
 
 ### Recipe
 
-`id` ("r_…"), `title`, `category` (default "Sourdough"; "Other" when missing in a file), `description`, `photos`, `ingredients` [String], `equipment` [String], `activeTime`, `totalTime`, `steps` [RecipeStep], `storage`, `createdAt`, `modifiedAt`, `deletedAt`. **RecipeStep**: `id`, `title`, `detail`, `time`, and since 7.3 `photos` [String] (file names in `Photos/`; a step with no key reads as empty). Since 7.3 Recipe also has `makes` (String, e.g. "1 jar, 750 ml"), `salt` (String, e.g. "2.0 %"), `whileFermenting` [WhileItem] (each: `id`, `text`, `kind` "did" or "taste"), `tips` [String] and `fromJarID` (the jar it was made from; "" when written by hand). A recipe missing these keys reads as empty values.
+`id` ("r_…"), `title`, `category` (default "Sourdough"; "Other" when missing in a file; one of Sourdough, Vegetable ferment, Drink / kombucha, Kefir (7.8), Dairy, Other), `description`, `photos`, `ingredients` [String], `equipment` [String], `activeTime`, `totalTime`, `steps` [RecipeStep], `storage`, `createdAt`, `modifiedAt`, `deletedAt`. **RecipeStep**: `id`, `title`, `detail`, `time`, and since 7.3 `photos` [String] (file names in `Photos/`; a step with no key reads as empty). Since 7.3 Recipe also has `makes` (String, e.g. "1 jar, 750 ml"), `salt` (String, e.g. "2.0 %"), `whileFermenting` [WhileItem] (each: `id`, `text`, `kind` "did" or "taste"), `tips` [String] and `fromJarID` (the jar it was made from; "" when written by hand). A recipe missing these keys reads as empty values.
 
 ### Bake
 

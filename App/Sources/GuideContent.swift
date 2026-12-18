@@ -147,6 +147,7 @@ enum GuideContent {
             .n(3, "Ingredients show the amount in its own column, and Equipment sits beside them on a wide window."),
             .n(4, "The time ribbon has one numbered piece per step, pale for a wait of 2 hours or more."),
             .plain("The head card has three buttons: Start a jar from this recipe (Log a bake from this recipe for sourdough), Send to a friend, and More."),
+            .plain("The Recipes list is in sections, one per category; Kefir has its own. Add the kefir recipe puts in Mjölkkefir hemma."),
             .plain("More holds Duplicate, Share as text, Log a bake (on recipes that had it), and Improve with AI when you have a key."),
             .plain("Make a recipe, on a jar’s page, builds a whole recipe from the jar; see A recipe for a friend."),
         ]),

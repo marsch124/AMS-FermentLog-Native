@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.7.1"
+    static let appVersion = "7.8"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,11 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8 (build 26)", date: "18 Dec 2026", lines: [
+            "New: a Kefir section for recipes. Kefir is a new category on the recipe form, beside Drink / kombucha and Dairy.",
+            "Changed: the Recipes list is now in sections, one heading per category (Sourdough, Vegetable ferment, Drink / kombucha, Kefir, Dairy, Other), newest first inside each. Before: one list, newest first.",
+            "New: the button \u{201C}Add the kefir recipe\u{201D} on the Recipes page adds the milk kefir recipe \u{201C}Mjölkkefir hemma\u{201D} (2 ingredients, 6 steps, 3 tips). The button is gone once that recipe is there.",
+        ]),
         Release(version: "7.7.1 (build 25)", date: "15 Dec 2026", lines: [
             "Fixed: the little pictures in the tab bar (Jars, Book, New, Chart, Settings) were drawn afresh every time the screen updated. On the Mac this can make the app redraw itself without end, keep the processor busy and close menus before you can pick. Each picture is now drawn once and kept, so the app stays calm.",
         ]),

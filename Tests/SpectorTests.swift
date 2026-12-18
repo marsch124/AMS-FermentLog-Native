@@ -109,7 +109,7 @@ final class SpectorTests: XCTestCase {
         XCTAssertEqual(back.servings.map(\.food), ["Kefir"])
         XCTAssertEqual(back.batches.first?.vegGrams, 750)
         XCTAssertEqual(back.batches.first?.checkIns.first?.ph, 4.1)
-        XCTAssertEqual(AppData.currentFormat, 3)
+        XCTAssertEqual(AppData.currentFormat, 5)
     }
 
     func testOldFileReadsWithoutNewFields() throws {

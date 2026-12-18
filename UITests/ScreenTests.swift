@@ -89,15 +89,15 @@ final class ScreenTests: XCTestCase {
         let f = el(app, "search-field"); f.tap(); f.typeText("cab")
         XCTAssertTrue(withPrefix(app, "jar-row-").firstMatch.waitForExistence(timeout: 8) || withPrefix(app, "search-").count > 1)
     }
-    /// 6.3: the jar's head picture opens large, and Done closes it.
+    /// 6.3 (7.6: the newest picture now sits large on top): the jar's picture opens large, and Done closes it.
     func testPhotoViewer() {
         let app = launch(extra: ["-samplePhoto"])
         let row = el(app, "jar-row-b_sample_cabbage")
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
-        let head = el(app, "jar-head-photo"); XCTAssertTrue(head.waitForExistence(timeout: 10)); head.tap()
+        let head = el(app, "jar-latest-photo"); XCTAssertTrue(head.waitForExistence(timeout: 10)); head.tap()
         see(app, "photo-viewer", "photo-viewer-done")
         el(app, "photo-viewer-done").tap()
-        XCTAssertTrue(el(app, "jar-head-photo").waitForExistence(timeout: 8))
+        XCTAssertTrue(el(app, "jar-latest-photo").waitForExistence(timeout: 8))
     }
     func testSettings() {
         let app = launch(part: "settings")

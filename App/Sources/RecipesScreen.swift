@@ -13,11 +13,18 @@ struct RecipesScreen: View {
                     NavigationLink(value: Route.recipeNew) { Text("New recipe") }
                         .buttonStyle(PrimaryButtonStyle(area: .recipes))
                         .accessibilityIdentifier("recipes-new")
-                    ForEach(recipes) { r in
-                        NavigationLink(value: Route.recipe(r.id)) { RecipeRow(recipe: r) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("recipe-row-\(r.id)")
+                    ForEach(Logic.recipeSections(recipes), id: \.category) { section in
+                        Text(section.category)
+                            .font(.headline).foregroundStyle(Area.recipes.color)
+                            .padding(.top, 6)
+                            .accessibilityIdentifier("recipes-section-\(section.category)")
+                        ForEach(section.recipes) { r in
+                            NavigationLink(value: Route.recipe(r.id)) { RecipeRow(recipe: r) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("recipe-row-\(r.id)")
+                        }
                     }
+                    if !recipes.contains(where: { $0.title == Logic.KEFIR_RECIPE_TITLE }) { addKefir }
                 }
             }
             .page(.recipes)
@@ -37,8 +44,15 @@ struct RecipesScreen: View {
             Button("Add the sourdough example") { store.save(Logic.sampleSourdoughRecipe()) }
                 .buttonStyle(QuietButtonStyle(area: .recipes))
                 .accessibilityIdentifier("recipes-add-example")
+            addKefir
         }
         .frame(maxWidth: .infinity).padding(.top, 24)
+    }
+
+    private var addKefir: some View {
+        Button("Add the kefir recipe") { store.save(Logic.kefirRecipe()) }
+            .buttonStyle(QuietButtonStyle(area: .recipes))
+            .accessibilityIdentifier("recipes-add-kefir")
     }
 }
 

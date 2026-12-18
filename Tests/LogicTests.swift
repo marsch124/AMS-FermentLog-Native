@@ -202,6 +202,16 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(Logic.splitVegForm("") == (vegetable: "", form: ""))
     }
 
+    func testKefirSection() {
+        XCTAssertTrue(Logic.RECIPE_CATEGORIES.contains("Kefir"))
+        let k = Logic.kefirRecipe()
+        XCTAssertEqual(k.category, "Kefir"); XCTAssertEqual(k.title, "Mjölkkefir hemma")
+        XCTAssertEqual(k.ingredients.count, 2); XCTAssertEqual(k.steps.count, 6); XCTAssertEqual(k.tips.count, 3)
+        var s = Logic.sampleSourdoughRecipe(); s.category = "Sourdough"
+        let sections = Logic.recipeSections([k, s])
+        XCTAssertEqual(sections.map(\.category), ["Sourdough", "Kefir"])
+    }
+
     func testRecipesAndBakes() {
         let r = Logic.newRecipe(now: at("2026-07-21"))
         XCTAssertEqual(r.category, "Sourdough"); XCTAssertTrue(Logic.RECIPE_CATEGORIES.contains(r.category)); XCTAssertEqual(r.createdAt, r.modifiedAt)

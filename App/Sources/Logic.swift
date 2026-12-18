@@ -108,7 +108,7 @@ enum Logic {
     static let COMMON_SPICES = ["Garlic", "Dill", "Mustard seed", "Black pepper", "Bay leaf", "Ginger", "Chilli"]
     static let BAKE_CATEGORIES = ["Sourdough", "Bread", "Other"]
     static let BAKE_PROBLEMS = ["Dense crumb", "Gummy", "Flat / didn\u{2019}t rise", "Over-proofed", "Under-proofed", "Burnt", "Pale crust"]
-    static let RECIPE_CATEGORIES = ["Sourdough", "Vegetable ferment", "Drink / kombucha", "Dairy", "Other"]
+    static let RECIPE_CATEGORIES = ["Sourdough", "Vegetable ferment", "Drink / kombucha", "Kefir", "Dairy", "Other"]
     static let BRINE_MIN = 2.0
     static let BRINE_MAX = 3.0
     static let DEFAULT_REMIND_DAYS = 3
@@ -672,6 +672,16 @@ enum Logic {
         return r
     }
 
+    /// The Recipes list in sections: one per category, in the order of RECIPE_CATEGORIES (unknown ones last), newest first inside.
+    static func recipeSections(_ recipes: [Recipe]) -> [(category: String, recipes: [Recipe])] {
+        let groups = Dictionary(grouping: recipes, by: \.category)
+        let order = RECIPE_CATEGORIES + groups.keys.filter { !RECIPE_CATEGORIES.contains($0) }.sorted()
+        return order.compactMap { c in
+            guard let rs = groups[c], !rs.isEmpty else { return nil }
+            return (c, rs.sorted { $0.modifiedAt > $1.modifiedAt })
+        }
+    }
+
     static func duplicateRecipe(_ r: Recipe, now: Date = Date()) -> Recipe {
         var c = r
         c.id = newID("r"); c.title = r.title.isEmpty ? "" : "\(r.title) (copy)"
@@ -702,6 +712,33 @@ enum Logic {
             RecipeStep(title: "Bake", detail: "Preheat the Dutch oven to 230\u{00b0}C. Turn out the loaf, score, bake covered, then uncovered to brown.", time: "20 min covered + 25 min uncovered"),
         ]
         r.storage = "Cool completely (at least 1 h) before slicing \u{2014} the crumb sets as it cools. Keep cut-side down on a board at room temperature for 2\u{2013}3 days, or slice and freeze for up to 3 months. Refresh slices straight from the freezer in a toaster."
+        return r
+    }
+
+    static let KEFIR_RECIPE_TITLE = "Mjölkkefir hemma"
+
+    /// Martin's own milk kefir recipe (Swedish, as he wrote it), in the Kefir section.
+    static func kefirRecipe(now: Date = Date()) -> Recipe {
+        var r = newRecipe(now: now)
+        r.title = KEFIR_RECIPE_TITLE
+        r.category = "Kefir"
+        r.description = "Milk kefir. Temperatur: 20\u{2013}24 \u{00b0}C."
+        r.ingredients = ["1\u{2013}2 msk kefirgryn", "5 dl mjölk (helst 3 %)"]
+        r.totalTime = "24 timmar (kolla efter 18 timmar i värme)"
+        r.steps = [
+            RecipeStep(title: "Burk", detail: "Lägg kefirgrynen i en ren glasburk."),
+            RecipeStep(title: "Mjölk", detail: "Häll på rumstempererad mjölk."),
+            RecipeStep(title: "Täck", detail: "Täck med tyg/kaffefilter och gummiband, inte tätt lock."),
+            RecipeStep(title: "Jäs", detail: "Ställ i rumstemperatur, undvik direkt sol.", time: "24 h vid 20\u{2013}24 \u{00b0}C"),
+            RecipeStep(title: "Sila", detail: "Sila, lägg grynen i ny mjölk direkt."),
+            RecipeStep(title: "Färdig", detail: "Färdig kefir dricks direkt eller förvaras i kyl; tjockare och syrligare efter ett dygn."),
+        ]
+        r.storage = "Färdig kefir dricks direkt eller förvaras i kyl."
+        r.tips = [
+            "Längre/varmare = syrligare och tunnare med vassle.",
+            "Kortare = mildare och tjockare.",
+            "Förvara aldrig grynen i metall.",
+        ]
         return r
     }
 

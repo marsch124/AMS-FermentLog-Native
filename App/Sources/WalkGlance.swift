@@ -11,8 +11,7 @@ enum WalkGlance {
         var line: String
         var dots: [Int]
         var needsYou: Bool
-        var change: String?
-        var trend: String?
+        var needsYouFrom: String?
         var details: [String]
         var updated: String
         var day: String
@@ -24,7 +23,11 @@ enum WalkGlance {
     /// A jar is ready when its newest taste test says so (the "Ready" word of the Taste sheet).
     static func isReady(_ b: Batch) -> Bool {
         guard let last = b.checkIns.max(by: { ($0.date, $0.time) < ($1.date, $1.time) }) else { return false }
-        return last.tasteNote.lowercased().contains("ready")
+        // The Taste sheet's own word "Ready", as a whole word and not after "not" ("not ready yet" is not ready).
+        let words = last.tasteNote.lowercased().split(whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init)
+        guard let i = words.firstIndex(of: "ready") else { return false }
+        let before = i > 0 ? words[i - 1] : ""
+        return !["not", "isn't", "never", "almost", "nearly", "un"].contains(before)
     }
 
     /// A burp slot of today has passed and no burp was logged since 3 hours before it.
@@ -42,17 +45,6 @@ enum WalkGlance {
         if Logic.isCheckDue(b, today: now) { return .taste }
         if burpDue(b, settings: settings, now: now) { return .burp }
         return .none
-    }
-
-    /// Jars that were going at the end of yesterday (started by then, not yet in the fridge or done).
-    static func jarsYesterday(_ data: AppData, now: Date) -> Int {
-        let y = Logic.isoDay(Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now)
-        return data.liveBatches.filter { b in
-            guard !b.startDate.isEmpty, b.startDate <= y else { return false }
-            if !b.movedToFridgeDate.isEmpty, b.movedToFridgeDate <= y { return false }
-            if let r = b.outcome?.recordedAt, Logic.isoDay(r) <= y { return false }
-            return true
-        }.count
     }
 
     /// The Board figure: "5 jars", the next thing as the line, the jars with a state as details. Nil when the data has no jars at all.
@@ -77,9 +69,9 @@ enum WalkGlance {
             else { line = "Nothing due" }
         }
 
-        let before = jarsYesterday(data, now: now)
-        let diff = n - before
-        let change: String? = diff == 0 ? nil : (diff > 0 ? "+\(diff) \(diff == 1 ? "jar" : "jars")" : "\u{2212}\(-diff) \(diff == -1 ? "jar" : "jars")")
+        // Burp due depends on the clock: Walk Through lights the tile itself from this time on.
+        let today = Logic.isoDay(now)
+        let from = jars.flatMap { Logic.burpSlots(for: $0, settings: s, from: now, days: 1) }.filter { Logic.isoDay($0) == today }.min()
 
         let ordered = needs.sorted { a, b in
             a.1 != b.1 ? a.1.rawValue < b.1.rawValue : (Logic.dayNumber(a.0, now: now) ?? 0) > (Logic.dayNumber(b.0, now: now) ?? 0)
@@ -92,23 +84,27 @@ enum WalkGlance {
         }
 
         return File(figure: n == 0 ? "No jars" : "\(n) \(n == 1 ? "jar" : "jars")", line: line, dots: [n, ready], needsYou: urgent > 0,
-                    change: change, trend: diff == 0 ? nil : (diff > 0 ? "up" : "down"), details: details,
+                    needsYouFrom: from.map { ISO8601DateFormatter().string(from: $0) }, details: details,
                     updated: ISO8601DateFormatter().string(from: now), day: Logic.isoDay(now))
     }
 
     private static var last: File?
+    private static let lock = NSLock()
+    private static func remembered() -> File? { lock.lock(); defer { lock.unlock() }; return last }
+    private static func remember(_ f: File) { lock.lock(); last = f; lock.unlock() }
+
     /// Writes the file when the figures changed (iPhone and iPad; quietly nothing without the container).
+    /// The written content is remembered only after the write worked, so a failure is tried again next time.
     static func write(_ data: AppData) {
         #if os(iOS)
         guard let f = make(data) else { return }
-        if var a = last { a.updated = f.updated; if a == f { return } }   // unchanged figures: not written again
-        last = f
+        if var a = remembered() { a.updated = f.updated; if a == f { return } }   // unchanged figures: not written again
         Task.detached(priority: .utility) {
             guard let root = FileManager.default.url(forUbiquityContainerIdentifier: container),
                   let raw = try? JSONEncoder().encode(f) else { NSLog("WalkGlance: Walk Through container not available"); return }
             let dir = root.appendingPathComponent("Documents/Glance")
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            do { try raw.write(to: dir.appendingPathComponent("ferment.json"), options: .atomic) }
+            do { try raw.write(to: dir.appendingPathComponent("ferment.json"), options: .atomic); remember(f) }
             catch { NSLog("WalkGlance: write failed \(error)") }
         }
         #endif

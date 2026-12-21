@@ -16,7 +16,6 @@ final class WalkGlance781Tests: XCTestCase {
         let f = try XCTUnwrap(WalkGlance.make(d, now: now))
         XCTAssertEqual(f.figure, "3 jars"); XCTAssertEqual(f.line, "Kimchi is ready")
         XCTAssertEqual(f.dots, [3, 1]); XCTAssertTrue(f.needsYou)
-        XCTAssertEqual(f.change, "+1 jar"); XCTAssertEqual(f.trend, "up")
         XCTAssertEqual(f.details, ["Kimchi day 10, ready", "Kraut day 10", "Today day 1"])
         XCTAssertEqual(f.day, "2026-12-21")
     }
@@ -25,10 +24,14 @@ final class WalkGlance781Tests: XCTestCase {
         var d = AppData(); d.batches = [jar("Kraut", start: "2026-12-12", lid: "Plain lid")]
         let morning = Logic.date(fromDay: "2026-12-21", time: "07:00")!
         var f = try XCTUnwrap(WalkGlance.make(d, now: morning))
-        XCTAssertFalse(f.needsYou); XCTAssertEqual(f.line, "Next burp 08:00"); XCTAssertNil(f.change)
+        XCTAssertFalse(f.needsYou); XCTAssertEqual(f.line, "Next burp 08:00")
+        XCTAssertEqual(f.needsYouFrom, ISO8601DateFormatter().string(from: Logic.date(fromDay: "2026-12-21", time: "08:00")!), "the tile lights from the next burp time")
         f = try XCTUnwrap(WalkGlance.make(d, now: Logic.date(fromDay: "2026-12-21", time: "09:00")!))
         XCTAssertTrue(f.needsYou); XCTAssertEqual(f.line, "Burp: Kraut")
-        XCTAssertNil(WalkGlance.make(AppData(), now: morning)?.change)
+        var notYet = jar("Kraut", start: "2026-12-12"); notYet.checkIns = [CheckIn(date: "2026-12-20", tasteNote: "Sour, not ready yet")]
+        XCTAssertFalse(WalkGlance.isReady(notYet));
+        notYet.checkIns = [CheckIn(date: "2026-12-20", tasteNote: "Sour, ready. Lovely")]
+        XCTAssertTrue(WalkGlance.isReady(notYet))
     }
 
     func testBareSchemeIsNotAJarLink() {

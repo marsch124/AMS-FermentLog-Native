@@ -13,8 +13,8 @@ enum Guide {
 
     static let releases: [Release] = [
         Release(version: "7.8.1 (build 27)", date: "21 Dec 2026", lines: [
-            "New: AMS Walk Through\u{2019}s Board now shows your jars. On iPhone and iPad FermentLog writes one small file into Walk Through\u{2019}s iCloud folder: the number of jars going (for example \u{201C}5 jars\u{201D}), the next thing (\u{201C}Kimchi is ready\u{201D}, \u{201C}Taste test: Sauerkraut\u{201D}, \u{201C}Burp: Pickles\u{201D} or \u{201C}Next burp 20:00\u{201D}), dots for jars and ready jars, the change since yesterday (\u{201C}+1 jar\u{201D}) and up to 5 jars with their day and state (\u{201C}Sauerkraut day 9, ready\u{201D}).",
-            "New: the tile lights up in Walk Through when a jar is ready (its newest taste test says Ready), a taste test is due, or a morning or evening burp is still waiting today.",
+            "New: AMS Walk Through\u{2019}s Board now shows your jars. On iPhone and iPad FermentLog writes one small file into Walk Through\u{2019}s iCloud folder: the number of jars going (for example \u{201C}5 jars\u{201D}), the next thing (\u{201C}Kimchi is ready\u{201D}, \u{201C}Taste test: Sauerkraut\u{201D}, \u{201C}Burp: Pickles\u{201D} or \u{201C}Next burp 20:00\u{201D}), dots for jars and ready jars, and up to 5 jars with their day and state (\u{201C}Sauerkraut day 9, ready\u{201D}).",
+            "New: the tile lights up in Walk Through when a jar is ready (its newest taste test says Ready), a taste test is due, or a morning or evening burp is due (the tile lights itself at the burp time).",
             "Changed: nothing on FermentLog\u{2019}s own screens. Walk Through\u{2019}s step can open FermentLog with amsfermentlog:// \u{2014} it simply opens the app.",
         ]),
         Release(version: "7.8 (build 26)", date: "18 Dec 2026", lines: [

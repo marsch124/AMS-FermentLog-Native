@@ -12,8 +12,8 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "7.8"
-    CURRENT_PROJECT_VERSION: "26"
+    MARKETING_VERSION: "7.8.1"
+    CURRENT_PROJECT_VERSION: "27"
 packages:
   # The shared AMS icon hub (SVG path reader, hand-drawn icons), pinned to one commit so a hub change never arrives by surprise.
   AMSIcons:
@@ -41,8 +41,8 @@ targets:
     entitlements:
       path: App/Config/AMSFermentLog.entitlements
       properties:
-        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSFermentLog]
-        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSFermentLog]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSFermentLog, iCloud.com.schabbauer.AMSWalkThrough]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSFermentLog, iCloud.com.schabbauer.AMSWalkThrough]
         com.apple.developer.icloud-services: [CloudDocuments]
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true

@@ -27,6 +27,7 @@ extension Store {
         s.jars = s.jars.map { j in var j = j; if let b = data.batch(j.id) { j.kind = jarKind(b) }; return j }
         if WidgetBridge.readSnapshot() != s { WidgetBridge.writeSnapshot(s) }
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetBridge.widgetKind)
+        WalkGlance.write(data)   // 7.8: the Walk Through Board figure
         #endif
     }
 

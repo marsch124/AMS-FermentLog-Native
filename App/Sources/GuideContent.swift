@@ -207,6 +207,7 @@ enum GuideContent {
                      marks: [GuideMark(1, 246, 236), GuideMark(2, 206, 365)], lines: [
             .plain("All your data is one file in iCloud Drive; use the same Apple ID and keep iCloud Drive on for FermentLog on every device."),
             .plain("Settings › iCloud shows whether you are in iCloud, the state, the time of the last sync and Sync now."),
+            .plain("On iPhone and iPad the app also tells AMS Walk Through\u{2019}s Board how many jars are going and what waits for you."),
             .plain("Each save joins with what is already in the file, the newest change wins, and nothing the other device wrote is lost."),
             .n(1, "Make a safety copy now keeps a copy for good."),
             .n(2, "Restore this copy asks twice, and first keeps a copy of how things are now, called “Before restore”."),

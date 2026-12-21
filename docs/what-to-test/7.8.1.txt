@@ -1,0 +1,2 @@
+7.8.1 — jars on Walk Through's Board
+iPhone/iPad: nothing changes in FermentLog. Walk Through's Board shows your jars once its iCloud folder is set up.

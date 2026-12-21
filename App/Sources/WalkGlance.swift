@@ -23,11 +23,12 @@ enum WalkGlance {
     /// A jar is ready when its newest taste test says so (the "Ready" word of the Taste sheet).
     static func isReady(_ b: Batch) -> Bool {
         guard let last = b.checkIns.max(by: { ($0.date, $0.time) < ($1.date, $1.time) }) else { return false }
-        // The Taste sheet's own word "Ready", as a whole word and not after "not" ("not ready yet" is not ready).
-        let words = last.tasteNote.lowercased().split(whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init)
-        guard let i = words.firstIndex(of: "ready") else { return false }
-        let before = i > 0 ? words[i - 1] : ""
-        return !["not", "isn't", "never", "almost", "nearly", "un"].contains(before)
+        // The Taste sheet's own word "Ready", as a whole word: not after "not"/"never"/"almost"/"nearly",
+        // and not "ready?", "ready in 2 days", "ready soon", "ready tomorrow".
+        let note = last.tasteNote.lowercased()
+        let pattern = #"(?<![\p{L}'])(?:(not|isn't|never|almost|nearly)\s+)?ready(?![\p{L}'])(\s*\?|\s+(?:in|soon|tomorrow)(?![\p{L}]))?"#
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return false }
+        return re.matches(in: note, range: NSRange(note.startIndex..., in: note)).contains { m in m.range(at: 1).location == NSNotFound && m.range(at: 2).location == NSNotFound }
     }
 
     /// A burp slot of today has passed and no burp was logged since 3 hours before it.

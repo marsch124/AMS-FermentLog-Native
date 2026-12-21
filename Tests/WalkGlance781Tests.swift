@@ -30,6 +30,9 @@ final class WalkGlance781Tests: XCTestCase {
         XCTAssertTrue(f.needsYou); XCTAssertEqual(f.line, "Burp: Kraut")
         var notYet = jar("Kraut", start: "2026-12-12"); notYet.checkIns = [CheckIn(date: "2026-12-20", tasteNote: "Sour, not ready yet")]
         XCTAssertFalse(WalkGlance.isReady(notYet));
+        for w in ["Sour, ready in 2 days", "Ready?", "ready soon", "Ready tomorrow"] {
+            notYet.checkIns = [CheckIn(date: "2026-12-20", tasteNote: w)]; XCTAssertFalse(WalkGlance.isReady(notYet), w)
+        }
         notYet.checkIns = [CheckIn(date: "2026-12-20", tasteNote: "Sour, ready. Lovely")]
         XCTAssertTrue(WalkGlance.isReady(notYet))
     }

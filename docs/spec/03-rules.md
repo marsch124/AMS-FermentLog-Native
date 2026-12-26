@@ -212,3 +212,6 @@ Names listed = his remembered names plus those used by jars, not built in, sorte
 
 ## A tap on an alarm (7.8.2)
 The notification delegate uses the forms with a completion handler and calls it on the main thread. The `async` forms answered from a background thread and UIKit stopped the app (seen in AMS Stop Complaining, 24 and 26 Dec 2026). Nothing else changed. No data rule changed, so no new data test.
+
+## Reminder buttons with the app closed (7.8.3)
+The notification delegate and the "Burped" buttons are set in `AMSFermentLogApp.init`, with the Store already loaded; before, a scene change set them, which a background start may never reach. A press is first kept in UserDefaults (`Alarms.presses`), then the newest file is read, the burp is written with the moment of the press, and it is dropped only after a write without a problem (or after 14 days without its jar). Plans run one after another (`Alarms.apply`). A route from a tap waits until a main window is open; on the Mac one is opened when there is none. Planned reminders are taken away on a background line, in order, never on the main thread (that call waits for the system's notification service).

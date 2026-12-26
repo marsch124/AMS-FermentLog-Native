@@ -2,11 +2,18 @@ import SwiftUI
 
 @main
 struct AMSFermentLogApp: App {
-    @StateObject private var store = Store()
+    @StateObject private var store: Store
     #if os(iOS)
     @UIApplicationDelegateAdaptor(QuickActionAppDelegate.self) private var quickActions
     #endif
     @Environment(\.scenePhase) private var phase
+
+    /// 7.8.3: the alarm buttons are ready before any window is: "Burped" on a reminder starts a closed app without one.
+    init() {
+        let s = Store()
+        _store = StateObject(wrappedValue: s)
+        Alarms.setUp(store: s)
+    }
 
     var body: some Scene {
         // 🚨 Mac: NO modifiers on the view inside the WindowGroup that change its type between launches,
@@ -27,10 +34,9 @@ struct AMSFermentLogApp: App {
         }
         // Alarm hooks sit on the scene, never on the window's view (a Mac trap). `initial: true` = once at launch.
         .onChange(of: phase, initial: true) { _, now in
-            Alarms.setUp(store: store)
-            if now == .active { store.drainWidgetBurps(); store.publishWidgetSnapshot(); Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
+            if now == .active { store.drainWidgetBurps(); Alarms.applyPresses(); store.publishWidgetSnapshot(); Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
         }
-        .onChange(of: store.data) { _, _ in Alarms.reschedule(store: store) }
+        .onChange(of: store.data) { _, _ in Alarms.applyPresses(onlyNew: true); Alarms.reschedule(store: store) }
         .onChange(of: store.device) { _, _ in Alarms.reschedule(store: store) }
         #if os(macOS)
         .defaultSize(width: 1040, height: 720)

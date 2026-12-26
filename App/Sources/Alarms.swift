@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import UserNotifications
 #if os(iOS)
 import UIKit
@@ -14,7 +15,39 @@ enum Alarms {
     static var pendingRoute: Route?
     /// 7.6: "Burped + picture" — the jar whose page should open the camera once it is on the screen.
     static var cameraForJar: String?
-    fileprivate static weak var store: Store?
+    fileprivate static var store: Store?
+    /// True once a screen listens for routes; before that a waiting route stays where it is.
+    static var screenListens: Bool { MainWindow.count > 0 }
+
+    /// 7.8.3: "Burped" presses not yet proven to be in the data file. Kept on this device first, so a press is never lost
+    /// while iCloud is slow, the file cannot be written or the app is stopped.
+    private static let pressKey = "waitingBurps"
+    struct Press: Codable, Equatable { var jarID: String; var at: Date }
+    private(set) static var presses: [Press] = UserDefaults.standard.data(forKey: pressKey).flatMap { try? JSONDecoder().decode([Press].self, from: $0) } ?? [] {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(presses), forKey: pressKey) }
+    }
+    /// Writes the waiting presses into their jars. A burp already there for that minute is not written twice.
+    /// `onlyNew`: called at every data change — only acts when a jar that was missing has arrived.
+    static func applyPresses(onlyNew: Bool = false) {
+        guard let store, !store.isTestRun, !store.needsUpdate, !presses.isEmpty else { return }
+        let here = presses.filter { store.data.batch($0.jarID) != nil }
+        let changed = Store.applyPendingBurps(here.map { PendingBurp(jarID: $0.jarID, at: $0.at) }, to: store.data)
+        if onlyNew && changed.isEmpty { return }
+        for b in changed { store.save(b) }
+        if !here.isEmpty {
+            store.saveNow()
+            if store.saveProblem == nil { presses.removeAll { here.contains($0) } }
+        }
+        // A jar that never came back within two weeks is gone.
+        let old = Date().addingTimeInterval(-14 * 86_400)
+        if presses.contains(where: { $0.at < old }) { presses.removeAll { $0.at < old } }
+    }
+    /// 🚨 Never on the screen's thread: taking a planned reminder away WAITS for the system's notification service, and the app
+    /// stands still for as long as that is slow (seen in AMS Stop Complaining, 26 Dec 2026). One at a time, in order.
+    private static let line = DispatchQueue(label: "com.schabbauer.AMSFermentLog.reminders", qos: .utility)
+    private static func offScreen(_ work: @escaping () -> Void) async {
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in line.async { work(); c.resume() } }
+    }
     private static let delegate = AlarmDelegate()
     private static var didSetUp = false
     private static var work: Task<Void, Never>?
@@ -22,7 +55,7 @@ enum Alarms {
     private static var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
     private static var quiet: Bool { ProcessInfo.processInfo.arguments.contains("-uiTesting") }
 
-    /// Called once at launch: sets the notification delegate and the "Burped" action.
+    /// 7.8.3: called while the app STARTS (App.init), before iOS hands over a pressed button — later is too late for a closed app. Sets the notification delegate and the "Burped" action.
     static func setUp(store: Store) {
         self.store = store
         guard !quiet, !didSetUp else { return }
@@ -71,17 +104,26 @@ enum Alarms {
         }
     }
 
+    private static var last: Task<Void, Never>?
+    /// One plan at a time, in order: two at once could each undo the other's.
     private static func apply(store: Store) async {
+        let before = last
+        let now = Task { @MainActor in await before?.value; await plan(store: store) }
+        last = now
+        await now.value
+    }
+    private static func plan(store: Store) async {
         let plan = AlarmPlan.plan(data: store.data, burpHere: store.device.burpAlarmHere, tasteHere: store.device.tasteAlarmHere, now: Date())
         // The first time something should ring on this device, the system asks once whether it may.
         // (An alarm that is "on" but may never ring would be a silent failure.)
-        if !plan.isEmpty, await permission() == .notAsked { await askPermission() }
+        // Asked beside the plan, never inside it: an unanswered question must not hold up later plans. Allowed → planned again.
+        if !plan.isEmpty, await permission() == .notAsked { Task { @MainActor in await askPermission() }; return }
         guard await permission() == .allowed else { return }
         let wanted = Set(plan.map(\.id))
         let pending = await center.pendingNotificationRequests()
         let have = Set(pending.map(\.identifier))
         let stale = pending.map(\.identifier).filter { ($0.hasPrefix(AlarmPlan.burpPrefix) || $0.hasPrefix(AlarmPlan.tastePrefix)) && !wanted.contains($0) }
-        if !stale.isEmpty { center.removePendingNotificationRequests(withIdentifiers: stale) }
+        if !stale.isEmpty { await offScreen { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: stale) } }
         for p in plan where !have.contains(p.id) {
             let content = UNMutableNotificationContent()
             content.title = p.title; content.body = p.body
@@ -103,7 +145,10 @@ enum Alarms {
         // A "Burped" note (the one that carries the burp sound) left over from an earlier burp.
         let oldNotes = delivered.filter { $0.request.identifier.hasPrefix(AlarmPlan.burpedPrefix) && $0.date < Date().addingTimeInterval(-AlarmPlan.burpedNoteSeconds) }
         clear += oldNotes.map(\.request.identifier)
-        if !clear.isEmpty { center.removeDeliveredNotifications(withIdentifiers: clear) }
+        if !clear.isEmpty {
+            let gone = clear
+            await offScreen { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: gone) }
+        }
     }
 
     /// 6.5: "Burped" on a reminder plays a burp (one of the ten that are on, at random). The sound rides on a short note, because a notification's own
@@ -122,7 +167,7 @@ enum Alarms {
         try? await center.add(UNNotificationRequest(identifier: note.id, content: content, trigger: nil))
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(AlarmPlan.burpedNoteSeconds * 1_000_000_000))
-            center.removeDeliveredNotifications(withIdentifiers: [note.id])
+            await offScreen { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [note.id]) }
             letGo()
         }
     }
@@ -148,34 +193,40 @@ enum Alarms {
 
     /// Hands a waiting route to whichever screen is listening, then forgets it.
     static func deliverPendingRoute() {
-        guard let r = pendingRoute else { return }
+        guard screenListens, let r = pendingRoute else { return }
         pendingRoute = nil
         NotificationCenter.default.post(name: .openRoute, object: r)
     }
 
+    private static func log(_ jar: String, _ store: Store) {
+        presses.append(Press(jarID: jar, at: Date()))
+        store.load()                 // the newest file first: another device may have changed this jar meanwhile
+        applyPresses()
+    }
+    /// Mac: the app runs on with its window closed; the page needs one.
+    private static func openWindowIfNone() { if MainWindow.count == 0 { MainWindow.open?() } }
+
     fileprivate static func handle(action: String, batchID: String) async {
         guard let store else { return }
         if action == "BURPED" {
-            guard var b = store.data.batch(batchID) else { return }
-            Logic.burped(&b, at: Date())
-            store.save(b)
-            store.saveNow()          // on disk before the system suspends the app
+            log(batchID, store)      // on disk before the system suspends the app
+            guard let b = store.data.batch(batchID) else { return }   // the press waits until its jar is here
             await apply(store: store)
             await playBurp(batchID: b.id, jarTitle: b.title)
         } else if action == "BURPED_PICTURE" {   // 7.6: log the burp, open the jar, then the camera
-            guard var b = store.data.batch(batchID) else { return }
-            Logic.burped(&b, at: Date())
-            store.save(b)
-            store.saveNow()
+            log(batchID, store)
+            guard let b = store.data.batch(batchID) else { return }
             await apply(store: store)
             cameraForJar = b.id
             pendingRoute = .jar(b.id)
+            openWindowIfNone()
             try? await Task.sleep(nanoseconds: 600_000_000)
             deliverPendingRoute()
             try? await Task.sleep(nanoseconds: 700_000_000)
             NotificationCenter.default.post(name: .openJarCamera, object: b.id)
         } else if action == UNNotificationDefaultActionIdentifier, !batchID.isEmpty {
             pendingRoute = .jar(batchID)
+            openWindowIfNone()
             // Give a window that is still starting a moment to begin listening, then offer it.
             try? await Task.sleep(nanoseconds: 600_000_000)
             deliverPendingRoute()
@@ -205,5 +256,29 @@ final class AlarmDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecke
         let action = response.actionIdentifier
         let id = response.notification.request.content.userInfo["batchID"] as? String ?? ""
         await Alarms.handle(action: action, batchID: id)
+    }
+}
+
+/// Counts the open main windows, and can open one: on the Mac the app keeps running with its window closed.
+@MainActor enum MainWindow {
+    static var count = 0
+    static var open: (() -> Void)?
+}
+struct MainWindowWatch: ViewModifier {
+    var changed: @MainActor () -> Void = {}
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                MainWindow.count += 1
+                #if os(macOS)
+                let open = openWindow
+                MainWindow.open = { open(id: "main") }
+                #endif
+                changed()
+            }
+            .onDisappear { MainWindow.count = max(0, MainWindow.count - 1); changed() }
     }
 }

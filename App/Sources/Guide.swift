@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.2"
+    static let appVersion = "7.8.3"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,11 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.3 (build 29)", date: "26 Dec 2026", lines: [
+            "Fixed: \"Burped\" on a reminder while the app is fully closed. Before: the press could be lost, because the app was not ready for it yet. Now: the app is ready from its first moment, and the press is kept on this device until it is safely in the jar.",
+            "Fixed: a tap on a reminder while the app is still starting. Before: the jar sometimes did not open. Now: it opens as soon as the screen is there.",
+            "Fixed: the app no longer waits for the system when it takes old reminders away.",
+        ]),
         Release(version: "7.8.2 (build 28)", date: "26 Dec 2026", lines: [
             "Fixed: a tap on an alarm, or on its \"Burped\" could crash the app on the iPhone or iPad. Before: the app told iOS \"done\" in a way iOS does not allow and was closed. Now: the app stays open.",
         ]),

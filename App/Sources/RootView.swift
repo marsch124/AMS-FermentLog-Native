@@ -77,6 +77,7 @@ struct RootView: View {
         }
         .onAppear(perform: applyLaunchArguments)
         .onAppear { QuickAction.deliver() }
+        .modifier(MainWindowWatch { Alarms.deliverPendingRoute() })
     }
 
     // MARK: Home Screen actions (6.9)

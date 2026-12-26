@@ -1,0 +1,4 @@
+7.8.3 — reminder buttons with the app closed
+
+1. Close the app (swipe it away). When a burp reminder comes, hold it and press "Burped". Open the app: the burp is in the jar.
+2. Close the app and tap the reminder itself: the jar opens.

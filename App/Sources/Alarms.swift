@@ -185,12 +185,23 @@ enum Alarms {
 
 /// Receives the taps and the "Burped" button; kept alive by `Alarms`.
 final class AlarmDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         // The burp after "Burped" needs no banner while the app is on the screen: just the sound.
-        notification.request.content.categoryIdentifier == AlarmPlan.burpedCategory ? [.sound] : [.banner, .list, .sound]
+        let options: UNNotificationPresentationOptions = notification.request.content.categoryIdentifier == AlarmPlan.burpedCategory ? [.sound] : [.banner, .list, .sound]
+        DispatchQueue.main.async { completionHandler(options) }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    /// 🚨 Keep the form WITH a completion handler: the `async` form tells iOS "handled" from a background thread, and
+    /// UIKit stops the app for that (crash on a tap on a reminder, AMS Stop Complaining, 26 Dec 2026). Here: main thread.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        Task { @MainActor in
+            await self.take(response)
+            completionHandler()
+        }
+    }
+    private func take(_ response: UNNotificationResponse) async {
         let action = response.actionIdentifier
         let id = response.notification.request.content.userInfo["batchID"] as? String ?? ""
         await Alarms.handle(action: action, batchID: id)

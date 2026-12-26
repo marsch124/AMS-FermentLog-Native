@@ -209,3 +209,6 @@ Names listed = his remembered names plus those used by jars, not built in, sorte
 - Ready = the newest taste test has the whole word "ready" not right after "not", "never", "almost" or "nearly", and not followed by "?", "in", "soon" or "tomorrow". Burp due = the alarm is on and the newest morning/evening time of today has passed with no burp since 3 hours before it.
 - `amsfermentlog://` (bare) is not a jar link: `WidgetBridge.jarID` returns nil and the app only opens, with no message.
 - Test: WalkGlance781Tests.
+
+## A tap on an alarm (7.8.2)
+The notification delegate uses the forms with a completion handler and calls it on the main thread. The `async` forms answered from a background thread and UIKit stopped the app (seen in AMS Stop Complaining, 24 and 26 Dec 2026). Nothing else changed. No data rule changed, so no new data test.

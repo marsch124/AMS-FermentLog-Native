@@ -1,0 +1,6 @@
+7.8.2 — a tap on an alarm no longer crashes the app
+
+1. Tap an alarm when it comes: the app opens and stays open.
+2. Try it with the app closed (swiped away) and with the app in the background.
+
+Nothing else changed.

@@ -97,3 +97,43 @@ extension AppData {
         keep(&batches); keep(&presets); keep(&recipes); keep(&bakes); keep(&lessons); keep(&servings)
     }
 }
+
+extension AppData {
+    /// This safety copy put back over `now`, as changes made now: what it puts back and what it takes away are then the newest
+    /// change of each item. So a restore holds when its save is cut off, and against a device that still has the older state.
+    func restored(over now: AppData) -> AppData {
+        let soon = Date().addingTimeInterval(1)
+        // Past the version it replaces too: dates are kept in whole seconds, and another device's clock can run ahead.
+        func after(_ d: Date?) -> Date { max(soon, (d ?? .distantPast).addingTimeInterval(1)) }
+        func put<T: Record>(_ copy: [T], _ here: [T]) -> [T] {
+            var out = copy
+            for i in out.indices {
+                let old = here.first { $0.id == out[i].id }
+                guard old != out[i] else { continue }
+                out[i].modifiedAt = after(old?.modifiedAt)
+                if out[i].isRemoved, old?.isRemoved == false { out[i].deletedAt = soon }
+            }
+            let ids = Set(copy.map(\.id))
+            return out + here.filter { !ids.contains($0.id) }.map { r in   // not in the copy: removed, like by hand
+                var r = r
+                if !r.isRemoved { r.deletedAt = soon; r.modifiedAt = after(r.modifiedAt) }
+                return r
+            }
+        }
+        var out = self
+        out.format = max(format, now.format)   // a device on an older version still sees that it must be updated
+        out.batches = put(batches, now.batches); out.presets = put(presets, now.presets); out.recipes = put(recipes, now.recipes)
+        out.bakes = put(bakes, now.bakes); out.lessons = put(lessons, now.lessons); out.servings = put(servings, now.servings)
+        if settings != now.settings { out.settings.modifiedAt = after(now.settings.modifiedAt) }
+        return out
+    }
+}
+
+extension Date {
+    /// The date of a change made now to something last changed at `old`: never older than that, also when another device's clock runs ahead.
+    static func change(after old: Date?) -> Date {
+        let now = Date()
+        guard let old, old > now else { return now }
+        return old.addingTimeInterval(1)
+    }
+}

@@ -52,7 +52,7 @@ final class Store: ObservableObject {
     /// Tests (their own folder) read and write at once; the app does both away from the screen.
     private let atOnce: Bool
     private var reading = false, readAgain = false
-    private var writing = false, writeAgain = false, restoreWaits = false
+    private var writing = false, writeAgain = false
     /// Counts the writes, so a read that began before one is not taken in after it.
     private var writes = 0
     private var lastWriteOK = true
@@ -181,6 +181,10 @@ final class Store: ObservableObject {
         base = newest ?? AppData()
         isOpen = true; notHereYet = false
         if held != nil || mine != nil { scheduleSave() }
+        if let held {   // a restore cut off before its pictures were back
+            let names = Store.photoFiles(in: held), from = photoMirrorURL, to = photosURL
+            Task.detached(priority: .utility) { Store.bringBack(names, from: from, to: to) }
+        }
         // Live updates: another device's save shows up here by itself. (Not for tests and not for a given root.)
         if !atOnce { watcher = FileWatcher(url: dataURL) { [weak self] in Task { @MainActor in self?.load() } } }
         onSettled?()
@@ -350,21 +354,16 @@ final class Store: ObservableObject {
     }
 
     /// 7.8.4: the file is written away from the screen. A change made while a write runs is kept and written next.
-    func saveNow(merge: Bool = true) {
+    func saveNow() {
         guard settled else { hold(); return }
-        if writing { if merge { writeAgain = true } else { restoreWaits = true }; return }
+        if writing { writeAgain = true; return }
         data.savedAt = Date()
-        if atOnce { finishWrite(Store.write(data, to: dataURL, merge: merge, copies: copiesURL), of: data); return }
+        if atOnce { finishWrite(Store.write(data, to: dataURL, copies: copiesURL), of: data); return }
         writing = true
         let snapshot = data, url = dataURL, copies = copiesURL
         Task {
-            let out = await Task.detached(priority: .userInitiated) { Store.write(snapshot, to: url, merge: merge, copies: copies) }.value
+            let out = await Task.detached(priority: .userInitiated) { Store.write(snapshot, to: url, copies: copies) }.value
             writing = false
-            if restoreWaits {   // a restore came while this write ran: it is written as it is, never merged with the old
-                restoreWaits = false; writeAgain = false; writes += 1
-                saveNow(merge: false)
-                return
-            }
             finishWrite(out, of: snapshot)
             if writeAgain { writeAgain = false; saveNow() }
             else if readAgain, !reading { readAgain = false; load() }
@@ -374,11 +373,11 @@ final class Store: ObservableObject {
     struct Written: Sendable { var data: AppData; var problem: String?; var held = false }
 
     /// The coordinated write of the shared file, merged with what is there first. Safe on any thread.
-    nonisolated static func write(_ data: AppData, to dataURL: URL, merge: Bool, copies copiesURL: URL) -> Written {
+    nonisolated static func write(_ data: AppData, to dataURL: URL, copies copiesURL: URL) -> Written {
         var out = Written(data: data)
         var err: NSError?
         NSFileCoordinator().coordinate(writingItemAt: dataURL, options: .forMerging, error: &err) { url in
-            if merge, let raw = try? Data(contentsOf: url) {
+            if let raw = try? Data(contentsOf: url) {
                 if let onDisk = try? JSONDecoder.app.decode(AppData.self, from: raw) {
                     out.data = AppData.merged(onDisk, data)
                     // 7.8.4: removed things past their 30 days stay gone. The merge used to bring them back from the file,
@@ -543,16 +542,20 @@ final class Store: ObservableObject {
 
     /// Puts everything back as it was in the copy — after keeping a copy of now.
     func restore(from url: URL) -> Bool {
-        guard settled, !needsUpdate, let incoming = peek(url) else { return false }
-        writeCopy(named: "Before restore")
-        data = incoming
-        saveNow(merge: false)
+        guard settled, !needsUpdate, let incoming = peek(url), incoming.format <= AppData.currentFormat else { return false }
+        guard writeCopy(named: "Before restore") else { return false }   // without a copy of now nothing is restored
+        data = incoming.restored(over: data)   // 7.8.5: counts as changed now
+        hold()   // on this device before iCloud is asked: closing the app now does not undo the restore
+        saveNow()   // merged with the file like every save: what another device added meanwhile stays
         // Pictures the copy needs but the Photos folder lost come back from the copies' picture folder.
-        let fm = FileManager.default
-        for name in Store.photoFiles(in: incoming) where !fm.fileExists(atPath: photosURL.appendingPathComponent(name).path) {
-            try? fm.copyItem(at: photoMirrorURL.appendingPathComponent(name), to: photosURL.appendingPathComponent(name))
-        }
+        Store.bringBack(Store.photoFiles(in: incoming), from: photoMirrorURL, to: photosURL)
         return true
+    }
+    nonisolated private static func bringBack(_ names: Set<String>, from: URL, to: URL) {
+        let fm = FileManager.default
+        for name in names where !fm.fileExists(atPath: to.appendingPathComponent(name).path) {
+            try? fm.copyItem(at: from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+        }
     }
 
     nonisolated static var purgeCutoff: Date { Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast }
@@ -600,7 +603,7 @@ final class Store: ObservableObject {
     /// Saves a record: modifiedAt = now, replaced by id or appended.
     private func upsert<T: Record>(_ record: T, in path: WritableKeyPath<AppData, [T]>) {
         var r = record
-        r.modifiedAt = Date()
+        r.modifiedAt = .change(after: data[keyPath: path].first { $0.id == r.id }?.modifiedAt)
         if let i = data[keyPath: path].firstIndex(where: { $0.id == r.id }) {
             data[keyPath: path][i] = r
         } else {
@@ -615,7 +618,7 @@ final class Store: ObservableObject {
         guard let i = data[keyPath: path].firstIndex(where: { $0.id == id }) else { return }
         let now = Date()
         data[keyPath: path][i].deletedAt = now
-        data[keyPath: path][i].modifiedAt = now
+        data[keyPath: path][i].modifiedAt = .change(after: data[keyPath: path][i].modifiedAt)
         data.savedAt = now
         scheduleSave()
     }
@@ -623,7 +626,7 @@ final class Store: ObservableObject {
     private func untombstone<T: Record>(_ id: T.ID, in path: WritableKeyPath<AppData, [T]>) {
         guard let i = data[keyPath: path].firstIndex(where: { $0.id == id }) else { return }
         data[keyPath: path][i].deletedAt = nil
-        data[keyPath: path][i].modifiedAt = Date()
+        data[keyPath: path][i].modifiedAt = .change(after: data[keyPath: path][i].modifiedAt)
         scheduleSave()
     }
 
@@ -650,7 +653,7 @@ final class Store: ObservableObject {
 
     func updateSettings(_ change: (inout AppSettings) -> Void) {
         change(&data.settings)
-        data.settings.modifiedAt = Date()
+        data.settings.modifiedAt = .change(after: data.settings.modifiedAt)
         data.savedAt = Date()
         scheduleSave()
     }

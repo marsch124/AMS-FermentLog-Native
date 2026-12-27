@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.4"
+    static let appVersion = "7.8.5"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,11 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.5 (build 31)", date: "27 Dec 2026", lines: [
+            "Fixed: putting back a safety copy (Restore) while iCloud is slow. Before: if the app was closed before the restore was saved, the next start brought back everything as it was before, and you had to restore again. Now: the restore is kept on this device first, and the next start finishes it.",
+            "Fixed: a restore and your other devices. Before: after a restore, a newer version of a jar on another device could come back, and something just added there could get lost. Now: the restore wins over everything this device knew at that moment, and what another device added meanwhile stays, and so do its changes to things the restore did not touch.",
+            "Changed: nothing is restored when the copy of now (Before restore) cannot be made first; the app then says that it could not restore. Before: it went on without that copy. To undo a restore, restore the copy called Before restore.",
+        ]),
         Release(version: "7.8.4 (build 30)", date: "27 Dec 2026", lines: [
             "Fixed: a slow start when iCloud is slow. Before: the app waited for iCloud before it drew anything, so the screen could stand still for as long as iCloud took. Now: your jars from this device show at once, and the newest version from iCloud is taken in behind them.",
             "New: when there is nothing on this device to show yet, the screen says what it waits for: iCloud is slow, or your jars are in iCloud and still on their way (that needs the internet). Before: a still screen, or an app that looked empty.",

@@ -89,7 +89,7 @@ Removing a record sets `deletedAt` and `modifiedAt` = now and keeps the record; 
 - **Named copies**: "Before import" (before a web import), "Before restore" (before a restore from a copy or from a backup file), "Copy" (Make a safety copy now), "Could not read" (parked unreadable bytes): kept for good.
 - **Proof**: a copy counts only if reading it back decodes and has the same number of jars, recipes, bakes and lessons (removed ones included) as the data; otherwise the file is deleted and the copy reports failure.
 - **Pictures**: after every copy, every picture file not yet in `Safety copies/Photos/` is copied there (in the background); never pruned.
-- **Restore** (`restore(from:)`): needs a readable copy and not `needsUpdate`; writes "Before restore"; data = the copy (no merge, `saveNow(merge: false)`); pictures missing from `Photos/` are copied back from `Safety copies/Photos/`.
+- **Restore** (`restore(from:)`): needs a readable copy and not `needsUpdate`; writes "Before restore" (no copy, no restore); data = the copy as changes made now (`restored(over:)`, see 03-rules, 7.8.5), kept in the waiting file and saved like any change; pictures missing from `Photos/` are copied back from `Safety copies/Photos/`.
 - The list (Settings › iCloud › Safety copies) shows each copy's title (without the stamp), its date and time and "N jars · N bakes · N recipes" (read once in the background; "Reading…" meanwhile; "Not readable on this device yet" when it cannot be read).
 
 ## Pictures

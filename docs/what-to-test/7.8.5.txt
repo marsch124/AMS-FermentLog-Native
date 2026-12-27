@@ -1,0 +1,5 @@
+7.8.5: a restore holds, also when it is cut off
+
+1. Settings, Safety copies: make a copy, then add a jar called Test.
+2. Switch on flight mode, restore the copy, and close the app fully straight away.
+3. Open it again: Test is gone and your jars are as in the copy. Switch flight mode off: the Mac shows the same.

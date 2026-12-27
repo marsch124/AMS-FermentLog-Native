@@ -76,8 +76,9 @@ struct RootView: View {
             if let a = n.object as? QuickAction { run(a) }
         }
         .onAppear(perform: applyLaunchArguments)
-        .onAppear { QuickAction.deliver() }
-        .modifier(MainWindowWatch { Alarms.deliverPendingRoute() })
+        // 7.8.4: a moment later, when the screen's own listeners are in place.
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { QuickAction.deliver() } }
+        .modifier(MainWindowWatch { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { Alarms.deliverPendingRoute() } })
     }
 
     // MARK: Home Screen actions (6.9)
@@ -111,6 +112,12 @@ struct RootView: View {
         let now = Date()
         let jars = Logic.jarsToBurp(store.data)
         guard !jars.isEmpty else { store.showToast(Logic.burpActionText(jars, at: now)); return }
+        if !store.settled {   // 7.8.4: the newest jars are still on their way; the burps go onto them, never onto older ones
+            Alarms.keep(jars.map(\.id), at: now)
+            if let sound = BurpSounds.next() { BurpPlayer.play(sound) }
+            store.showToast(Logic.burpActionText(jars, at: now))
+            return
+        }
         for var b in jars { Logic.burped(&b, at: now); store.save(b) }
         store.saveNow()
         if let sound = BurpSounds.next() { BurpPlayer.play(sound) }

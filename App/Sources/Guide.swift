@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.3"
+    static let appVersion = "7.8.4"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,14 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.4 (build 30)", date: "27 Dec 2026", lines: [
+            "Fixed: a slow start when iCloud is slow. Before: the app waited for iCloud before it drew anything, so the screen could stand still for as long as iCloud took. Now: your jars from this device show at once, and the newest version from iCloud is taken in behind them.",
+            "New: when there is nothing on this device to show yet, the screen says what it waits for: iCloud is slow, or your jars are in iCloud and still on their way (that needs the internet). Before: a still screen, or an app that looked empty.",
+            "Kept safe: a change you make while iCloud is still being read is kept on this device first and goes into the shared file as soon as it is read, also if you close the app in between. Reminders are planned only from the newest version.",
+            "Changed: saving no longer holds up the screen. Before: every save, and the one at each opening of the app, made the screen wait for iCloud. Now: the file is written in the background; when you leave the app right after a change, it is still written, or kept on this device and written at the next start.",
+            "Fixed: jars, bakes and recipes you removed more than 30 days ago. Before: they came back out of the shared file each time the app took them out, so the app could go on reading and saving without end. Now: they are gone for good.",
+            "Changed: Burp on the app icon while iCloud is still being read. The burp is kept and goes onto the newest version of the jar.",
+        ]),
         Release(version: "7.8.3 (build 29)", date: "26 Dec 2026", lines: [
             "Fixed: \"Burped\" on a reminder while the app is fully closed. Before: the press could be lost, because the app was not ready for it yet. Now: the app is ready from its first moment, and the press is kept on this device until it is safely in the jar.",
             "Fixed: a tap on a reminder while the app is still starting. Before: the jar sometimes did not open. Now: it opens as soon as the screen is there.",

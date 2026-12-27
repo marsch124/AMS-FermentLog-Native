@@ -24,7 +24,7 @@ struct SafetyCopiesScreen: View {
                             Spacer(minLength: 0)
                             Button("Restore this copy") { restoring = url }
                                 .buttonStyle(.borderless).foregroundStyle(Area.settings.color)
-                                .disabled(store.needsUpdate)
+                                .disabled(store.needsUpdate || !store.settled)
                                 .accessibilityIdentifier("settings-copy-restore-\(url.deletingPathExtension().lastPathComponent)")
                         }
                         Text(Self.when(store.mod(url)) + " · " + (store.copySummaries[url] ?? "Reading…"))

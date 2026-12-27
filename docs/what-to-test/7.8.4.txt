@@ -1,0 +1,5 @@
+7.8.4 — the app opens at once, also when iCloud is slow
+
+1. iPhone, iPad, Mac: open the app. Your jars are there at once.
+2. Change something, close the app straight away, open it again: the change is there, and a moment later on your other devices.
+3. iPhone: switch on flight mode, close the app, open it: your jars show. Change something, switch flight mode off: it reaches the other devices.

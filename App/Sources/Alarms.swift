@@ -26,18 +26,20 @@ enum Alarms {
     private(set) static var presses: [Press] = UserDefaults.standard.data(forKey: pressKey).flatMap { try? JSONDecoder().decode([Press].self, from: $0) } ?? [] {
         didSet { UserDefaults.standard.set(try? JSONEncoder().encode(presses), forKey: pressKey) }
     }
+    /// 7.8.4: burps that wait for the newest jars.
+    static func keep(_ jars: [String], at: Date) { presses += jars.map { Press(jarID: $0, at: at) }; applyPresses() }
     /// Writes the waiting presses into their jars. A burp already there for that minute is not written twice.
     /// `onlyNew`: called at every data change — only acts when a jar that was missing has arrived.
-    static func applyPresses(onlyNew: Bool = false) {
-        guard let store, !store.isTestRun, !store.needsUpdate, !presses.isEmpty else { return }
+    static func applyPresses(onlyNew: Bool = false) { Task { await takeIn(onlyNew: onlyNew) } }
+    private static var takingIn = false
+    private static func takeIn(onlyNew: Bool = false) async {
+        guard let store, store.settled, !takingIn, !store.isTestRun, !store.needsUpdate, !presses.isEmpty else { return }
         let here = presses.filter { store.data.batch($0.jarID) != nil }
         let changed = Store.applyPendingBurps(here.map { PendingBurp(jarID: $0.jarID, at: $0.at) }, to: store.data)
         if onlyNew && changed.isEmpty { return }
+        takingIn = true; defer { takingIn = false }
         for b in changed { store.save(b) }
-        if !here.isEmpty {
-            store.saveNow()
-            if store.saveProblem == nil { presses.removeAll { here.contains($0) } }
-        }
+        if !here.isEmpty, await store.saveAndWait() { presses.removeAll { here.contains($0) } }
         // A jar that never came back within two weeks is gone.
         let old = Date().addingTimeInterval(-14 * 86_400)
         if presses.contains(where: { $0.at < old }) { presses.removeAll { $0.at < old } }
@@ -58,6 +60,9 @@ enum Alarms {
     /// 7.8.3: called while the app STARTS (App.init), before iOS hands over a pressed button — later is too late for a closed app. Sets the notification delegate and the "Burped" action.
     static func setUp(store: Store) {
         self.store = store
+        store.onSettled = {   // 7.8.4: only now is the data the newest; everything outside the app follows it
+            store.drainWidgetBurps(); applyPresses(); store.publishWidgetSnapshot(); reschedule(store: store); store.syncNow()
+        }
         guard !quiet, !didSetUp else { return }
         didSetUp = true
         let burped = UNNotificationAction(identifier: "BURPED", title: "Burped", options: [])
@@ -95,7 +100,7 @@ enum Alarms {
 
     /// Plans the coming notifications afresh from the data and this device's switches. Cheap; call after any change.
     static func reschedule(store: Store) {
-        guard !quiet, !store.isTestRun else { return }
+        guard !quiet, !store.isTestRun, store.settled else { return }   // 7.8.4: never from data that may be old
         work?.cancel()
         work = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000)
@@ -113,6 +118,7 @@ enum Alarms {
         await now.value
     }
     private static func plan(store: Store) async {
+        guard store.settled else { return }
         let plan = AlarmPlan.plan(data: store.data, burpHere: store.device.burpAlarmHere, tasteHere: store.device.tasteAlarmHere, now: Date())
         // The first time something should ring on this device, the system asks once whether it may.
         // (An alarm that is "on" but may never ring would be a silent failure.)
@@ -198,23 +204,24 @@ enum Alarms {
         NotificationCenter.default.post(name: .openRoute, object: r)
     }
 
-    private static func log(_ jar: String, _ store: Store) {
+    private static func log(_ jar: String, _ store: Store) async {
         presses.append(Press(jarID: jar, at: Date()))
-        store.load()                 // the newest file first: another device may have changed this jar meanwhile
-        applyPresses()
+        await store.freshRead()      // the newest file first: another device may have changed this jar meanwhile
+        for _ in 0..<200 where takingIn { try? await Task.sleep(nanoseconds: 50_000_000) }
+        await takeIn()
     }
     /// Mac: the app runs on with its window closed; the page needs one.
-    private static func openWindowIfNone() { if MainWindow.count == 0 { MainWindow.open?() } }
+    private static func openWindowIfNone() { if MainWindow.count == 0, store?.isOpen == true { MainWindow.open?() } }   // 7.8.4: while the app opens, its window is there already
 
     fileprivate static func handle(action: String, batchID: String) async {
         guard let store else { return }
         if action == "BURPED" {
-            log(batchID, store)      // on disk before the system suspends the app
+            await log(batchID, store)      // on disk before the system suspends the app
             guard let b = store.data.batch(batchID) else { return }   // the press waits until its jar is here
             await apply(store: store)
             await playBurp(batchID: b.id, jarTitle: b.title)
         } else if action == "BURPED_PICTURE" {   // 7.6: log the burp, open the jar, then the camera
-            log(batchID, store)
+            await log(batchID, store)
             guard let b = store.data.batch(batchID) else { return }
             await apply(store: store)
             cameraForJar = b.id

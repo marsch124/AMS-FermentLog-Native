@@ -13,13 +13,18 @@ struct AMSFermentLogApp: App {
         let s = Store()
         _store = StateObject(wrappedValue: s)
         Alarms.setUp(store: s)
+        #if os(macOS)
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { s.keepBeforeQuitting() }   // 7.8.4: the last change is not lost
+        }
+        #endif
     }
 
     var body: some Scene {
         // 🚨 Mac: NO modifiers on the view inside the WindowGroup that change its type between launches,
         // and a fixed id — otherwise the Mac app can start with no window.
         WindowGroup(id: "main") {
-            RootView()
+            StartGate { RootView() }   // 7.8.4
                 .environmentObject(store)
                 #if os(iOS)
                 .onOpenURL { url in   // 7.7: a tap on a jar in the Jars widget
@@ -34,6 +39,7 @@ struct AMSFermentLogApp: App {
         }
         // Alarm hooks sit on the scene, never on the window's view (a Mac trap). `initial: true` = once at launch.
         .onChange(of: phase, initial: true) { _, now in
+            if now == .background { store.saveBeforeLeaving() }   // 7.8.4
             if now == .active { store.drainWidgetBurps(); Alarms.applyPresses(); store.publishWidgetSnapshot(); Alarms.reschedule(store: store); Task { try? await Task.sleep(nanoseconds: 500_000_000); Alarms.deliverPendingRoute(); QuickAction.deliver() } }
         }
         .onChange(of: store.data) { _, _ in Alarms.applyPresses(onlyNew: true); Alarms.reschedule(store: store) }
@@ -62,7 +68,7 @@ struct AMSFermentLogApp: App {
             .windowResizability(.contentMinSize)
         // ⌘, opens Settings in its own window, as Mac apps do.
         Settings {
-            NavigationStack { SettingsScreen().routes() }
+            StartGate { NavigationStack { SettingsScreen().routes() } }
                 .environmentObject(store)
                 .frame(minWidth: 520, minHeight: 560)
                 // Settings › Appearance counts for this window too (it used to follow the Mac only).

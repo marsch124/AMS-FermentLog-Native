@@ -20,7 +20,7 @@ extension Store {
     /// Writes the widget's snapshot and asks the widget to look again. Called after every save and when the app starts.
     func publishWidgetSnapshot() {
         #if os(iOS)
-        guard !isTestRun else { return }
+        guard !isTestRun, settled else { return }
         let jarKind: (Batch) -> String = { UserDefaults.standard.string(forKey: "stepKind-\($0.id)") ?? Logic.guessKind($0).rawValue }
         var s = WidgetSnapshot.build(from: data, now: Date())
         // The kind chosen in the Step sheet on this device wins over the guess (same as the jar's own colour in the app).
@@ -34,12 +34,12 @@ extension Store {
     /// Writes the burps tapped on the widget into the jars' Timelines. Safe to call often; each burp is written once.
     func drainWidgetBurps() {
         #if os(iOS)
-        guard !isTestRun, !needsUpdate else { return }
+        guard !isTestRun, settled, !drainingWidget, !needsUpdate else { return }
         let pending = WidgetBridge.pendingBurps()
         guard !pending.isEmpty else { return }
         for b in Store.applyPendingBurps(pending, to: data) { save(b) }
-        saveNow()
-        WidgetBridge.removePending(first: pending.count)
+        drainingWidget = true   // 7.8.4: the taps go only once they are written
+        Task { if await saveAndWait() { WidgetBridge.removePending(first: pending.count) }; drainingWidget = false }
         Alarms.reschedule(store: self)
         publishWidgetSnapshot()
         #endif

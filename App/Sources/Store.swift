@@ -1,5 +1,8 @@
 import Foundation
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// Everything the app knows, and the only thing allowed to touch disk.
 /// One file in iCloud Drive (iPhone, iPad and Mac read the same one), merged per record before every
@@ -29,33 +32,59 @@ final class Store: ObservableObject {
     var needsUpdate: Bool { data.format > AppData.currentFormat }
 
     let isTestRun: Bool
-    let home: URL
-    let photosURL: URL
-    private let dataURL: URL
-    private let copiesURL: URL
+    // 7.8.4: known once iCloud has said where the folder is (at once in tests).
+    private(set) var home: URL
+    private(set) var photosURL: URL
+    private var dataURL: URL
+    private var copiesURL: URL
+    /// 7.8.4: there is something to show. Before that the screen says what it waits for.
+    @Published private(set) var isOpen = false
+    /// 7.8.4: the newest file has been read. Until then nothing is written to it, and no reminder is planned.
+    @Published private(set) var settled = false
+    /// 7.8.4: the file is in iCloud, but its content is not on this device yet.
+    @Published private(set) var notHereYet = false
+    /// Called once, when `settled` turns true.
+    var onSettled: (@MainActor () -> Void)?
+    /// What was on this device at the start; changes made before the newest file is read are told apart with it.
+    private var base = AppData()
+    private var heldURL: URL
+    private var takenIn: [NSFileVersion] = []
+    /// Tests (their own folder) read and write at once; the app does both away from the screen.
+    private let atOnce: Bool
+    private var reading = false, readAgain = false
+    private var writing = false, writeAgain = false, restoreWaits = false
+    /// Counts the writes, so a read that began before one is not taken in after it.
+    private var writes = 0
+    private var lastWriteOK = true
+    var drainingWidget = false
     private let defaults: UserDefaults
-    private let coordinator = NSFileCoordinator()
     private var saveWork: Task<Void, Never>?
     private var watcher: FileWatcher?
 
-    static let containerID = "iCloud.com.schabbauer.AMSFermentLog"
-    static let fileName = "fermentlog.json"
+    nonisolated static let containerID = "iCloud.com.schabbauer.AMSFermentLog"
+    nonisolated static let fileName = "fermentlog.json"
 
-    init(root: URL? = nil) {
+    init(root: URL? = nil, opening: Opening? = nil) {
         let args = ProcessInfo.processInfo.arguments
         isTestRun = args.contains("-uiTesting")
         let d = isTestRun ? (UserDefaults(suiteName: "AMSFermentLog-UITest") ?? .standard) : .standard
         if isTestRun { d.removePersistentDomain(forName: "AMSFermentLog-UITest") }
         defaults = d
         device = DeviceSettings.load(from: d)
-        home = root ?? Store.defaultRoot(freshForTests: isTestRun)
-        let fm = FileManager.default
-        try? fm.createDirectory(at: home, withIntermediateDirectories: true)
-        dataURL = home.appendingPathComponent(Store.fileName)
+        atOnce = isTestRun || root != nil
+        // 7.8.4: only tests know their folder at once; the app asks iCloud for it away from the screen (open below).
+        home = root ?? (isTestRun ? FileManager.default.temporaryDirectory.appendingPathComponent("AMSFermentLog-UITest-\(UUID().uuidString)") : Store.localRoot)
+        heldURL = (atOnce ? home : Store.localRoot).appendingPathComponent("Waiting changes.json")
+        dataURL = Opening.file(in: home)
         copiesURL = home.appendingPathComponent("Safety copies")
         photosURL = home.appendingPathComponent("Photos")
-        try? fm.createDirectory(at: copiesURL, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: photosURL, withIntermediateDirectories: true)
+        if let opening = opening ?? (atOnce ? nil : Store.iCloudOpening) {
+            cloudState = "Reading the newest version\u{2026}"
+            Task { await open(opening) }
+            return
+        }
+        Store.makeFolders(in: home)
+        isOpen = true; settled = true
         load()
         if isTestRun && args.contains("-sample") { data = AppData.sample }
         // Pictures: "-samplePhoto" gives the sample Cabbage jar a made-up picture (drawn here, no real photo).
@@ -90,40 +119,160 @@ final class Store: ObservableObject {
         // Tests and pictures: as if a newer version had saved the file / as if a save had failed.
         if isTestRun && args.contains("-needsUpdate") { data.format = AppData.currentFormat + 1 }
         if isTestRun && args.contains("-saveProblem") { saveProblem = "The file could not be written." }
-        // Live updates: another device's save shows up here by itself. (Not for tests and not for a given root.)
-        if !isTestRun && root == nil {
-            watcher = FileWatcher(url: dataURL) { [weak self] in Task { @MainActor in self?.load() } }
+    }
+
+    private static let iCloudOpening = Opening(find: {
+        var root = localRoot
+        if let cloud = FileManager.default.url(forUbiquityContainerIdentifier: containerID) { root = cloud.appendingPathComponent("Documents") }
+        makeFolders(in: root)
+        return root
+    }, here: { Opening.readHere($0) }, newest: { Opening.readNewest($0) })
+
+    nonisolated private static var localRoot: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("AMSFermentLog")
+    }
+    nonisolated private static func makeFolders(in home: URL) {
+        for f in ["Safety copies", "Photos"] {
+            try? FileManager.default.createDirectory(at: home.appendingPathComponent(f), withIntermediateDirectories: true)
         }
     }
 
-    private static func defaultRoot(freshForTests: Bool) -> URL {
-        let fm = FileManager.default
-        if freshForTests {
-            return fm.temporaryDirectory.appendingPathComponent("AMSFermentLog-UITest-\(UUID().uuidString)")
+    // MARK: Opening (7.8.4) — the screen never waits for iCloud
+
+    /// The version on this device shows at once; the newest one is taken in when iCloud has it.
+    private func open(_ o: Opening) async {
+        let (root, here) = await Task.detached(priority: .userInitiated) { let root = o.find(); return (root, o.here(Opening.file(in: root))) }.value
+        home = root
+        dataURL = Opening.file(in: root)
+        copiesURL = root.appendingPathComponent("Safety copies")
+        photosURL = root.appendingPathComponent("Photos")
+        // iCloud off at one start: its waiting changes stay for iCloud and never go into the file on this device.
+        if !root.path.contains("Mobile Documents"), !atOnce { heldURL = heldURL.deletingLastPathComponent().appendingPathComponent("Waiting changes here.json") }
+        let url = dataURL
+        if case .data(let d) = here { base = d; data = heldChanges().map { AppData.merged(d, $0) } ?? d; isOpen = true }
+        if case .notYet = here { notHereYet = true }
+        while true {
+            switch await Task.detached(priority: .userInitiated, operation: { o.newest(url) }).value {
+            case .data(let d): settle(d); return
+            case .noFile, .unknown: settle(nil); return
+            case .notYet:
+                // iCloud cannot hand over a newer one now (no internet): the version on this device is the one to go on with.
+                if isOpen { settle(base); return }
+                notHereYet = true
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
         }
-        if let cloud = fm.url(forUbiquityContainerIdentifier: containerID) {
-            let docs = cloud.appendingPathComponent("Documents")
-            try? fm.createDirectory(at: docs, withIntermediateDirectories: true)
-            return docs
+    }
+
+    /// The newest file is read: changes made meanwhile go on top of it, then everything that waited for it.
+    private func settle(_ newest: AppData?) {
+        let held = heldChanges()
+        let mine = isOpen && data != base ? data.changes(since: base) : nil
+        // Another device may have changed the same thing meanwhile: its version is kept as a safety copy.
+        if let newest, held != nil || mine != nil {
+            let to = copiesURL.appendingPathComponent("Before waiting changes " + Store.stamp() + ".json")
+            Task.detached(priority: .utility) { try? JSONEncoder.app.encode(newest).write(to: to, options: .atomic) }
         }
-        return fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("AMSFermentLog")
+        var now = newest ?? data
+        for d in [held, mine].compactMap({ $0 }) { now = AppData.merged(now, d) }
+        if data != now { data = now }
+        settled = true
+        apply(FileRead(data: newest))
+        base = newest ?? AppData()
+        isOpen = true; notHereYet = false
+        if held != nil || mine != nil { scheduleSave() }
+        // Live updates: another device's save shows up here by itself. (Not for tests and not for a given root.)
+        if !atOnce { watcher = FileWatcher(url: dataURL) { [weak self] in Task { @MainActor in self?.load() } } }
+        onSettled?()
+    }
+
+    private func heldChanges() -> AppData? {
+        (try? Data(contentsOf: heldURL)).flatMap { try? JSONDecoder.app.decode(AppData.self, from: $0) }
+    }
+    /// A change not in the shared file yet: kept on this device until it can go into the file.
+    private func hold() {
+        guard isOpen, data != base else { return }
+        let mine = data.changes(since: base)
+        let all = heldChanges().map { AppData.merged($0, mine) } ?? mine
+        try? FileManager.default.createDirectory(at: heldURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder.app.encode(all).write(to: heldURL, options: .atomic)
+    }
+
+    /// Only after the shared file was really written, and nothing newer waits.
+    private func dropHeld() {
+        if data == base, FileManager.default.fileExists(atPath: heldURL.path) { try? FileManager.default.removeItem(at: heldURL) }
+        // The copies iCloud had set aside are in the file now.
+        let done = takenIn; takenIn = []
+        if !done.isEmpty { Task.detached(priority: .utility) { for v in done { v.isResolved = true; try? v.remove() } } }
+    }
+
+    /// Waits until the newest file is read, `seconds` at most. True when it is.
+    @discardableResult
+    func waitUntilSettled(seconds: Double) async -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while !settled, Date() < end, !Task.isCancelled { try? await Task.sleep(nanoseconds: 50_000_000) }
+        return settled
     }
 
     // MARK: Load & save
 
+    /// Reads the shared file and merges it in. In the app away from the screen (7.8.4), so a slow iCloud never holds it up.
     func load() {
-        // iCloud keeps a new version of the file on its servers until someone asks for it — ask every time.
-        if inCloud { try? FileManager.default.startDownloadingUbiquitousItem(at: dataURL) }
-        var loaded: AppData?
-        var err: NSError?
-        coordinator.coordinate(readingItemAt: dataURL, options: [], error: &err) { url in
-            if let raw = try? Data(contentsOf: url) { loaded = try? JSONDecoder.app.decode(AppData.self, from: raw) }
+        guard settled else { return }   // the start is still reading it
+        if atOnce { apply(Store.readAll(dataURL)); return }
+        if reading || writing { readAgain = true; return }
+        reading = true
+        let url = dataURL, before = writes
+        Task {
+            let read = await Task.detached(priority: .userInitiated) { Store.readAll(url) }.value
+            reading = false
+            // Something was written meanwhile: this read may be older than that. It is done again.
+            if writing || writes != before { readAgain = true } else { apply(read) }
+            if readAgain, !writing { readAgain = false; load() }
         }
+    }
+    /// The newest file, before something is changed from outside (a reminder button): 10 seconds at most.
+    func freshRead() async {
+        guard await waitUntilSettled(seconds: 10) else { return }
+        load()
+        for _ in 0..<200 where reading || readAgain { try? await Task.sleep(nanoseconds: 50_000_000) }
+    }
+
+    struct FileRead: @unchecked Sendable {
+        var data: AppData?
+        /// Copies iCloud had set aside, read and understood.
+        var setAside: [AppData] = []
+        var versions: [NSFileVersion] = []
+    }
+    nonisolated static func readAll(_ url: URL) -> FileRead {
+        // iCloud keeps a new version of the file on its servers until someone asks for it — ask every time.
+        let cloud = url.path.contains("Mobile Documents")
+        if cloud { try? FileManager.default.startDownloadingUbiquitousItem(at: url) }
+        var out = FileRead(data: readBytes(url).flatMap { try? JSONDecoder.app.decode(AppData.self, from: $0) })
+        guard cloud else { return out }
+        for v in NSFileVersion.unresolvedConflictVersionsOfItem(at: url) ?? [] {
+            guard let raw = try? Data(contentsOf: v.url), let d = try? JSONDecoder.app.decode(AppData.self, from: raw) else { continue }
+            out.setAside.append(d); out.versions.append(v)
+        }
+        return out
+    }
+    nonisolated static func readBytes(_ url: URL) -> Data? {
+        var raw: Data?
+        var err: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &err) { u in raw = try? Data(contentsOf: u) }
+        return raw
+    }
+
+    private func apply(_ read: FileRead) {
         // Merge, never a blind replace: anything this device changed that is not saved yet stays
         // (newest change per record wins).
-        if let loaded { data = AppData.merged(data, loaded); lastSynced = Date() }
-        mergeConflictCopies()
+        if let loaded = read.data {
+            base = loaded   // what the shared file holds
+            let both = AppData.merged(data, loaded)
+            if both != data { data = both }
+            lastSynced = Date()
+        }
+        mergeConflictCopies(read)
         syncPlace = inCloud ? "iCloud Drive" : "This device"
         purgeRemoved()
         refreshCopies()
@@ -157,26 +306,19 @@ final class Store: ObservableObject {
     /// When two devices write at the same moment, iCloud keeps one write as the file and sets the other
     /// aside as a "conflict copy" nobody sees — that is how a morning of edits vanished once in AMS
     /// Subscriptions. Every copy set aside is merged in here (newest change per record wins), then cleared.
-    private func mergeConflictCopies() {
-        guard !isTestRun, dataURL.path.contains("Mobile Documents") else { return }
-        let copies = NSFileVersion.unresolvedConflictVersionsOfItem(at: dataURL) ?? []
-        guard !copies.isEmpty else { return }
-        var merged = 0
-        for v in copies {
-            if let raw = try? Data(contentsOf: v.url), let other = try? JSONDecoder.app.decode(AppData.self, from: raw) {
-                data = AppData.merged(data, other)
-                merged += 1
-            }
-            v.isResolved = true
-        }
-        try? NSFileVersion.removeOtherVersionsOfItem(at: dataURL)
-        if merged > 0 { conflictsMerged += merged; scheduleSave() }
+    /// 7.8.4: only the copies that were read and taken in are cleared.
+    private func mergeConflictCopies(_ read: FileRead) {
+        guard !read.setAside.isEmpty else { return }
+        for other in read.setAside { data = AppData.merged(data, other) }
+        conflictsMerged += read.setAside.count
+        scheduleSave()
+        takenIn += read.versions   // cleared once the file with them in it is written
     }
 
     /// Settings › Sync now (and every return to the app): ask iCloud for the newest version, wait for it
     /// (up to ten seconds), merge it in, and write the result back so the other devices get this one's changes.
     func syncNow() {
-        guard !syncing else { return }
+        guard settled, !syncing else { return }
         syncing = true
         Task { [weak self] in
             guard let self else { return }
@@ -188,8 +330,8 @@ final class Store: ObservableObject {
                 }
             }
             saveWork?.cancel()
-            load()
-            saveNow()
+            await freshRead()
+            await saveAndWait()
             lastSynced = Date()
             refreshCloudState()
             syncing = false
@@ -202,20 +344,46 @@ final class Store: ObservableObject {
         saveWork = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 400_000_000)
             guard !Task.isCancelled else { return }
+            self?.saveWork = nil   // nil = no save waiting
             self?.saveNow()
         }
     }
 
+    /// 7.8.4: the file is written away from the screen. A change made while a write runs is kept and written next.
     func saveNow(merge: Bool = true) {
+        guard settled else { hold(); return }
+        if writing { if merge { writeAgain = true } else { restoreWaits = true }; return }
         data.savedAt = Date()
-        var toWrite = data
+        if atOnce { finishWrite(Store.write(data, to: dataURL, merge: merge, copies: copiesURL), of: data); return }
+        writing = true
+        let snapshot = data, url = dataURL, copies = copiesURL
+        Task {
+            let out = await Task.detached(priority: .userInitiated) { Store.write(snapshot, to: url, merge: merge, copies: copies) }.value
+            writing = false
+            if restoreWaits {   // a restore came while this write ran: it is written as it is, never merged with the old
+                restoreWaits = false; writeAgain = false; writes += 1
+                saveNow(merge: false)
+                return
+            }
+            finishWrite(out, of: snapshot)
+            if writeAgain { writeAgain = false; saveNow() }
+            else if readAgain, !reading { readAgain = false; load() }
+        }
+    }
+
+    struct Written: Sendable { var data: AppData; var problem: String?; var held = false }
+
+    /// The coordinated write of the shared file, merged with what is there first. Safe on any thread.
+    nonisolated static func write(_ data: AppData, to dataURL: URL, merge: Bool, copies copiesURL: URL) -> Written {
+        var out = Written(data: data)
         var err: NSError?
-        var problem: String?
-        var held = false
-        coordinator.coordinate(writingItemAt: dataURL, options: .forMerging, error: &err) { url in
+        NSFileCoordinator().coordinate(writingItemAt: dataURL, options: .forMerging, error: &err) { url in
             if merge, let raw = try? Data(contentsOf: url) {
                 if let onDisk = try? JSONDecoder.app.decode(AppData.self, from: raw) {
-                    toWrite = AppData.merged(onDisk, toWrite)
+                    out.data = AppData.merged(onDisk, data)
+                    // 7.8.4: removed things past their 30 days stay gone. The merge used to bring them back from the file,
+                    // so the app took them out, saved, read its own save, and began again, without end.
+                    if out.data.format <= AppData.currentFormat { out.data.dropRemoved(before: Store.purgeCutoff) }
                 } else if !raw.isEmpty {
                     // A file this app cannot read is never written over blind — its bytes are parked in
                     // Safety copies first ("Could not read …"), so nothing another device wrote is lost.
@@ -223,16 +391,55 @@ final class Store: ObservableObject {
                 }
             }
             // A file a newer version saved is never written by this older one.
-            guard toWrite.format <= AppData.currentFormat else { held = true; return }
-            do { try JSONEncoder.app.encode(toWrite).write(to: url, options: .atomic) } catch { problem = error.localizedDescription }
+            guard out.data.format <= AppData.currentFormat else { out.held = true; return }
+            do { try JSONEncoder.app.encode(out.data).write(to: url, options: .atomic) } catch { out.problem = error.localizedDescription }
         }
-        if let err { problem = err.localizedDescription }
-        data = toWrite
+        if let err { out.problem = err.localizedDescription }
+        return out
+    }
+
+    private func finishWrite(_ out: Written, of snapshot: AppData) {
+        writes += 1
+        // Nothing changed meanwhile: take the merged result. Otherwise the newer state stays, and is written next.
+        if data == snapshot { if data != out.data { data = out.data } } else { writeAgain = true }
+        lastWriteOK = out.problem == nil && !out.held
+        if lastWriteOK { base = out.data; dropHeld() }
         publishWidgetSnapshot()   // 7.7: the Jars widget
-        if held { refreshCloudState(); return }
-        noteSave(problem)
+        if out.held { if data.format <= AppData.currentFormat { data = AppData.merged(data, out.data) }; refreshCloudState(); return }
+        noteSave(out.problem)
         dailySafetyCopy()
         refreshCloudState()
+    }
+
+    /// Saves and waits for it, 20 seconds at most. True when the file was really written.
+    @discardableResult
+    func saveAndWait() async -> Bool {
+        guard settled else { hold(); return false }
+        saveWork?.cancel(); saveWork = nil
+        saveNow()
+        for _ in 0..<400 where writing { try? await Task.sleep(nanoseconds: 50_000_000) }
+        return !writing && lastWriteOK
+    }
+
+    /// The app leaves the screen: what is not in the file yet is kept on this device at once, then written, with time asked
+    /// from iOS to finish. If iCloud takes longer than iOS allows, it goes into the file at the next start.
+    func saveBeforeLeaving() {
+        guard !isTestRun, saveWork != nil || writing || !lastWriteOK else { return }
+        hold()
+        guard settled else { return }
+        #if os(iOS)
+        var task = UIBackgroundTaskIdentifier.invalid
+        let end = { if task != .invalid { UIApplication.shared.endBackgroundTask(task); task = .invalid } }
+        task = UIApplication.shared.beginBackgroundTask(withName: "save") { end() }
+        Task { _ = await saveAndWait(); end() }
+        #else
+        Task { _ = await saveAndWait() }
+        #endif
+    }
+    /// Mac, quitting: never waits for iCloud. What is not in the file yet is kept here and goes in at the next start.
+    func keepBeforeQuitting() {
+        guard !isTestRun, saveWork != nil || writing || !lastWriteOK else { return }
+        hold()
     }
 
     /// A failed save is said once (toast) and stays as a red line in Settings until a save works again.
@@ -312,7 +519,7 @@ final class Store: ObservableObject {
     }
 
     /// "2026-11-09T13.07.08" — a moment that is safe in a file name.
-    static func stamp() -> String {
+    nonisolated static func stamp() -> String {
         Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: ".")
     }
 
@@ -336,7 +543,7 @@ final class Store: ObservableObject {
 
     /// Puts everything back as it was in the copy — after keeping a copy of now.
     func restore(from url: URL) -> Bool {
-        guard !needsUpdate, let incoming = peek(url) else { return false }
+        guard settled, !needsUpdate, let incoming = peek(url) else { return false }
         writeCopy(named: "Before restore")
         data = incoming
         saveNow(merge: false)
@@ -348,13 +555,15 @@ final class Store: ObservableObject {
         return true
     }
 
+    nonisolated static var purgeCutoff: Date { Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast }
     /// Removed things leave for good after 30 days; picture files nobody refers to any more go with them.
     private func purgeRemoved() {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? .distantPast
-        func keep<T: Record>(_ list: inout [T]) { list.removeAll { ($0.deletedAt ?? .distantFuture) < cutoff } }
+        guard !needsUpdate else { return }   // a newer version's file is not written, so nothing is taken out of it either
         let before = data
-        keep(&data.batches); keep(&data.presets); keep(&data.recipes); keep(&data.bakes); keep(&data.lessons); keep(&data.servings)
-        guard data != before else { return }
+        var now = data
+        now.dropRemoved(before: Store.purgeCutoff)
+        guard now != before else { return }
+        data = now
         let still = Store.photoFiles(in: data)
         for name in Store.photoFiles(in: before).subtracting(still) {
             try? FileManager.default.removeItem(at: photosURL.appendingPathComponent(name))

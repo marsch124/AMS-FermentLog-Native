@@ -104,6 +104,46 @@ final class SlowStart784Tests: XCTestCase {
         XCTAssertTrue(Store.readAll(Opening.file(in: root)).data?.liveBatches.contains { $0.name == "Two, renamed" } == true)
     }
 
+    /// 7.8.6: everything here was last changed on a device whose clock runs ten minutes ahead; a rename in Your lists and a setting still hold.
+    func testListEditsHoldWhenAClockRunsAhead() throws {
+        let root = tmp(), ahead = Date().addingTimeInterval(600)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        var d = AppData(); var b = jar("One"); b.vegetable = "Kohl"; b.modifiedAt = ahead; d.batches = [b]
+        d.settings.customVegetables = ["Kohl"]; d.settings.modifiedAt = ahead
+        try JSONEncoder.app.encode(d).write(to: Opening.file(in: root))
+        let store = Store(root: root)
+        store.update { SettingsListEdit.rename(.vegetable, from: "Kohl", to: "Kohlrabi", in: &$0) }
+        store.saveNow()
+        var file = try XCTUnwrap(Store.readAll(Opening.file(in: root)).data)
+        XCTAssertEqual(file.liveBatches.first?.vegetable, "Kohlrabi")
+        XCTAssertFalse(file.settings.customVegetables.contains("Kohl"))
+        store.updateSettings { $0.people = ["A"] }; store.saveNow()
+        file = try XCTUnwrap(Store.readAll(Opening.file(in: root)).data)
+        XCTAssertEqual(file.settings.people, ["A"])
+    }
+
+    /// 7.8.6: names a web backup adds to existing settings are still there after a save and a new start.
+    func testImportedNamesSurviveTheFirstSave() throws {
+        let root = tmp()
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        var d = AppData(); d.settings.people = ["A"]; d.settings.modifiedAt = Date().addingTimeInterval(-86_400)
+        try JSONEncoder.app.encode(d).write(to: Opening.file(in: root))
+        let store = Store(root: root)
+        var incoming = AppData(); incoming.settings.people = ["B"]; incoming.settings.customVegetables = ["Kohlrabi"]
+        store.update { $0 = WebImport.merge(incoming, into: $0) }; store.saveNow()
+        let again = Store(root: root)
+        XCTAssertEqual(Set(again.data.settings.people), ["A", "B"])
+        XCTAssertTrue(again.data.settings.customVegetables.contains("Kohlrabi"))
+    }
+
+    /// 7.8.6: two devices gave the same jar the same date: on a save the change made here stays.
+    func testSameDateKeepsTheChangeMadeHere() {
+        var a = jar("Theirs"); a.modifiedAt = Date(timeIntervalSince1970: 1_000); var b = a; b.name = "Mine"
+        XCTAssertEqual(mergeRecords([a], [b]).map(\.name), ["Mine"])
+        var here = AppData(), backup = AppData(); here.batches = [a]; backup.batches = [b]
+        XCTAssertEqual(WebImport.merge(backup, into: here).batches.map(\.name), ["Theirs"], "the same backup brought in twice changes nothing")
+    }
+
     /// A jar removed more than 30 days ago leaves the file for good (before: it came back, and was taken out, without end).
     func testLongRemovedJarStaysGone() throws {
         let root = tmp()

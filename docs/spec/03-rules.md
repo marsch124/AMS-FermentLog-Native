@@ -236,3 +236,7 @@ The notification delegate and the "Burped" buttons are set in `AMSFermentLogApp.
 - `Date.change(after:)`: saving, removing and undoing stamp past the version they replace, so an edit holds although another device's clock runs ahead.
 - Pictures the copy needs are brought back from `Safety copies/Photos` right after the restore; `settle` does it again for a waiting file, in case the app ended before they were back.
 - Test: SlowStart784Tests.testRestoreCutOffWhileSavingHolds.
+
+## Every change holds when a clock runs ahead (7.8.6)
+- The newest change per item wins, so a change must never carry an older date than the version it replaces. `Date.change(after:now:)` gives now, or one second past the replaced version when that one lies in the future. Records get it in `Store.upsert`, `tombstone` and `untombstone`, the settings in `updateSettings`, and since 7.8.6 also Rename and Remove in Your lists (`SettingsListEdit`: the settings and every jar and template they touch) and the names a web import adds to the settings (`WebImport.merge`). Equal dates: the second argument of `merged` wins, so on a save this device's own change does (before: the file's). Limit: the date only looks at the version this device knows; a version with a future date that has not arrived yet still wins when it does.
+- Tests: SlowStart784Tests.testListEditsHoldWhenAClockRunsAhead, testImportedNamesSurviveTheFirstSave, testSameDateKeepsTheChangeMadeHere.

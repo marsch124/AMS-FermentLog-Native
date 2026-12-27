@@ -131,8 +131,7 @@ extension AppData {
 
 extension Date {
     /// The date of a change made now to something last changed at `old`: never older than that, also when another device's clock runs ahead.
-    static func change(after old: Date?) -> Date {
-        let now = Date()
+    static func change(after old: Date?, now: Date = Date()) -> Date {
         guard let old, old > now else { return now }
         return old.addingTimeInterval(1)
     }

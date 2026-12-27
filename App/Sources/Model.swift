@@ -24,7 +24,7 @@ func mergeRecords<T: Record>(_ a: [T], _ b: [T]) -> [T] {
     var order: [T.ID] = []
     for r in a { byID[r.id] = r; order.append(r.id) }
     for r in b {
-        if let have = byID[r.id] { if r.modifiedAt > have.modifiedAt { byID[r.id] = r } }
+        if let have = byID[r.id] { if r.modifiedAt >= have.modifiedAt { byID[r.id] = r } }
         else { byID[r.id] = r; order.append(r.id) }
     }
     return order.compactMap { byID[$0] }
@@ -394,7 +394,7 @@ struct AppData: Codable, Equatable {
         out.bakes = mergeRecords(a.bakes, b.bakes)
         out.lessons = mergeRecords(a.lessons, b.lessons)
         out.servings = mergeRecords(a.servings, b.servings)
-        out.settings = b.settings.modifiedAt > a.settings.modifiedAt ? b.settings : a.settings
+        out.settings = b.settings.modifiedAt >= a.settings.modifiedAt ? b.settings : a.settings
         out.savedAt = max(a.savedAt, b.savedAt)
         out.format = max(a.format, b.format)
         return out

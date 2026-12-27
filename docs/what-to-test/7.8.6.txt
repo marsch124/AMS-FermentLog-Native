@@ -1,0 +1,4 @@
+7.8.6: changes hold, also when a device's clock runs ahead
+
+Nothing looks different. Work as usual on the iPhone and the Mac: rename something in Your lists, change a setting, log on a jar.
+What you change stays changed on both.

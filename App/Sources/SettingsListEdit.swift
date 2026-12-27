@@ -52,14 +52,14 @@ enum SettingsListEdit {
         var list = Logic.renamedList(data.settings[keyPath: kind.custom], old, new)
         if !kind.builtin.contains(new), !list.contains(new) { list.append(new) }
         data.settings[keyPath: kind.custom] = list
-        data.settings.modifiedAt = now
+        data.settings.modifiedAt = .change(after: data.settings.modifiedAt, now: now)
         for i in data.batches.indices where !data.batches[i].isRemoved && values(data.batches[i], kind).contains(old) {
             switch kind {
             case .vegetable: data.batches[i].vegetable = new
             case .form: data.batches[i].form = new
             case .spice: data.batches[i].additions = Logic.renamedList(data.batches[i].additions, old, new)
             }
-            data.batches[i].modifiedAt = now
+            data.batches[i].modifiedAt = .change(after: data.batches[i].modifiedAt, now: now)
         }
         for i in data.presets.indices where !data.presets[i].isRemoved {
             switch kind {
@@ -68,7 +68,7 @@ enum SettingsListEdit {
             case .spice where data.presets[i].additions.contains(old): data.presets[i].additions = Logic.renamedList(data.presets[i].additions, old, new)
             default: continue
             }
-            data.presets[i].modifiedAt = now
+            data.presets[i].modifiedAt = .change(after: data.presets[i].modifiedAt, now: now)
         }
     }
 
@@ -81,13 +81,13 @@ enum SettingsListEdit {
     static func remove(_ kind: Kind, _ name: String, in data: inout AppData, now: Date = Date()) -> Bool {
         guard canRemove(kind, name, in: data) else { return false }
         data.settings[keyPath: kind.custom] = Logic.withoutItem(data.settings[keyPath: kind.custom], name)
-        data.settings.modifiedAt = now
+        data.settings.modifiedAt = .change(after: data.settings.modifiedAt, now: now)
         if kind == .spice {
             for i in data.batches.indices where data.batches[i].additions.contains(name) {
-                data.batches[i].additions = Logic.withoutItem(data.batches[i].additions, name); data.batches[i].modifiedAt = now
+                data.batches[i].additions = Logic.withoutItem(data.batches[i].additions, name); data.batches[i].modifiedAt = .change(after: data.batches[i].modifiedAt, now: now)
             }
             for i in data.presets.indices where data.presets[i].additions.contains(name) {
-                data.presets[i].additions = Logic.withoutItem(data.presets[i].additions, name); data.presets[i].modifiedAt = now
+                data.presets[i].additions = Logic.withoutItem(data.presets[i].additions, name); data.presets[i].modifiedAt = .change(after: data.presets[i].modifiedAt, now: now)
             }
         }
         return true

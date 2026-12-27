@@ -75,11 +75,19 @@ enum WebImport {
     /// Imported records join what is already there; the newest change per record wins, so native edits survive.
     /// Lists in the settings (people, own vegetables, cuts, spices) are joined, never replaced.
     static func merge(_ imported: AppData, into current: AppData) -> AppData {
-        var m = AppData.merged(current, imported)
+        // What is here already stays when the dates are the same (the same backup brought in twice).
+        func new<T: Record>(_ list: [T], _ here: [T]) -> [T] { list.filter { r in !here.contains { $0.id == r.id && $0.modifiedAt >= r.modifiedAt } } }
+        var incoming = imported
+        incoming.batches = new(imported.batches, current.batches); incoming.presets = new(imported.presets, current.presets)
+        incoming.recipes = new(imported.recipes, current.recipes); incoming.bakes = new(imported.bakes, current.bakes)
+        incoming.lessons = new(imported.lessons, current.lessons); incoming.servings = new(imported.servings, current.servings)
+        var m = AppData.merged(current, incoming)
         m.settings.people = unique(current.settings.people + imported.settings.people)
         m.settings.customVegetables = unique(current.settings.customVegetables + imported.settings.customVegetables)
         m.settings.customForms = unique(current.settings.customForms + imported.settings.customForms)
         m.settings.customSpices = unique(current.settings.customSpices + imported.settings.customSpices)
+        // 7.8.6: the names it added count as a change, else the shared file's settings win and they are gone at the first save.
+        if m.settings != current.settings { m.settings.modifiedAt = .change(after: current.settings.modifiedAt) }
         return m
     }
 

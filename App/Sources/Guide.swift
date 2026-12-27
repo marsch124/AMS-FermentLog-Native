@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.5"
+    static let appVersion = "7.8.6"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,11 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.6 (build 32)", date: "27 Dec 2026", lines: [
+            "Fixed: changes that could undo themselves when the clock of one of your devices runs ahead. Before: something changed on that device carried a time in the future, and until that time had passed, a name in Your lists you changed on another device could jump back to the old version without a word. The last version cured this for saving, removing and settings; now it is cured for the other changes too.",
+            "Fixed: people, vegetables, cuts and spices that came in with a backup from the old web app. Before: they could be gone again after the first save. Now: they stay.",
+            "Fixed: the same jar changed on two devices at the very same time. Before: the device that saved last could lose its change. Now: the last saved change stays.",
+        ]),
         Release(version: "7.8.5 (build 31)", date: "27 Dec 2026", lines: [
             "Fixed: putting back a safety copy (Restore) while iCloud is slow. Before: if the app was closed before the restore was saved, the next start brought back everything as it was before, and you had to restore again. Now: the restore is kept on this device first, and the next start finishes it.",
             "Fixed: a restore and your other devices. Before: after a restore, a newer version of a jar on another device could come back, and something just added there could get lost. Now: the restore wins over everything this device knew at that moment, and what another device added meanwhile stays, and so do its changes to things the restore did not touch.",

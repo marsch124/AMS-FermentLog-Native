@@ -15,7 +15,10 @@ struct NamedField: View {
         self.name = name; self.example = example; self.phone = phone; _text = text; self.axis = axis
     }
 
-    var body: some View {
+    // The box is set here, not only higher up: on the Mac a sheet does not take the style from the page behind it.
+    var body: some View { row.textFieldStyle(.seen) }
+
+    @ViewBuilder private var row: some View {
         #if os(macOS)
         if let name {
             LabeledContent { field.labelsHidden() } label: { name }

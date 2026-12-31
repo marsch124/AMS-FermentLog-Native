@@ -14,6 +14,7 @@ struct SearchScreen: View {
                 HStack(spacing: 8) {
                     Mark(.search).frame(width: 20, height: 20).foregroundStyle(Area.search.color)
                     TextField("Search", text: $query)
+                        .textFieldStyle(.plain)   // the search box has its own frame
                         .focused($focused)
                         .autocorrectionDisabled()
                         #if os(iOS)

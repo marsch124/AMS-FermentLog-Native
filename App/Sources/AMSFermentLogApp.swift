@@ -68,7 +68,7 @@ struct AMSFermentLogApp: App {
             .windowResizability(.contentMinSize)
         // ⌘, opens Settings in its own window, as Mac apps do.
         Settings {
-            StartGate { NavigationStack { SettingsScreen().routes() } }
+            StartGate { NavigationStack { SettingsScreen().routes() }.textFieldStyle(.seen) }
                 .environmentObject(store)
                 .frame(minWidth: 520, minHeight: 560)
                 // Settings › Appearance counts for this window too (it used to follow the Mac only).

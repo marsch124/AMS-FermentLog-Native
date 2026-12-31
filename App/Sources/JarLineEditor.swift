@@ -26,7 +26,7 @@ struct JarLineEditor: View {
                     DatePicker("Day", selection: $day, displayedComponents: .date).accessibilityIdentifier("jar-line-day")
                     Toggle("Has a time", isOn: $hasTime).accessibilityIdentifier("jar-line-has-time")
                     if hasTime { DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute).accessibilityIdentifier("jar-line-time") }
-                    TextField("Words", text: $words, axis: .vertical).lineLimit(2...8).accessibilityIdentifier("jar-line-text")
+                    NamedField(nil, text: $words, example: Text("Words"), axis: .vertical).lineLimit(2...8).accessibilityIdentifier("jar-line-text")
                     if entry.kind == .taste { JarNumberField(title: "pH", value: $ph, id: "jar-line-ph") }
                 }
                 Section {
@@ -36,7 +36,7 @@ struct JarLineEditor: View {
                             PhotoImage(url: store.photoURL(name))
                                 .frame(width: 44, height: 44)
                                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            TextField("Words for this picture", text: Binding(get: { notes[name] ?? "" }, set: { notes[name] = $0 }), axis: .vertical)
+                            NamedField(nil, text: Binding(get: { notes[name] ?? "" }, set: { notes[name] = $0 }), example: Text("Words for this picture"), axis: .vertical)
                                 .lineLimit(1...4)
                                 .accessibilityIdentifier("jar-line-photo-note-\(i)")
                         }

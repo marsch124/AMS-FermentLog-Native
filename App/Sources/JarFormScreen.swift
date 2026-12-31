@@ -93,7 +93,7 @@ struct JarFormScreen: View {
             Section { reminders } header: { SectionHeading("Reminders", .jars) }
             Section {
                 PhotoStrip(names: $batch.photos, editable: true, area: .jars)
-                TextField("Notes — anything worth remembering", text: $batch.notes, axis: .vertical).lineLimit(2...8)
+                NamedField(nil, text: $batch.notes, example: Text("Notes — anything worth remembering"), axis: .vertical).lineLimit(2...8)
                     .accessibilityIdentifier("jar-notes")
             } header: { SectionHeading("Photos and notes", .jars) }
             Section {
@@ -121,7 +121,7 @@ struct JarFormScreen: View {
                     .accessibilityIdentifier("jar-template-pick")
                 }
                 if AI.hasKey {
-                    TextField("Describe it and let AI fill this in", text: $aiText, axis: .vertical).lineLimit(2...5)
+                    NamedField(nil, text: $aiText, example: Text("Describe it and let AI fill this in"), axis: .vertical).lineLimit(2...5)
                         .accessibilityIdentifier("jar-ai-text")
                     Text("e.g. Carrot sticks in a 2.5% brine, about 20°C, glass weight, burping lid, garlic and dill, taste every 3 days.")
                         .font(.caption).foregroundStyle(Theme.muted)
@@ -137,7 +137,7 @@ struct JarFormScreen: View {
     /// 7.4: the few fields on top — name, vegetable, then Vegetables (g) for a dry-salted jar or Water (ml) in brine,
     /// the salt calculator and the salt.
     @ViewBuilder private var basics: some View {
-        TextField("Name, e.g. Spicy carrot #1", text: $batch.name).accessibilityIdentifier("jar-name")
+        NamedField(Text("Name"), text: $batch.name, example: Text("e.g. Spicy carrot #1"), phone: Text("Name, e.g. Spicy carrot #1")).accessibilityIdentifier("jar-name")
         JarChoicePicker(title: "Vegetable", options: vegOptions, pick: $vegPick, custom: $vegCustom, id: "jar-vegetable")
         if method == .dry {
             JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams")
@@ -174,7 +174,7 @@ struct JarFormScreen: View {
     @ViewBuilder private var spices: some View {
         ChipPicker(options: spiceOptions, selection: $batch.additions, area: .jars, id: "jar-spice")
         HStack {
-            TextField("Add your own spice", text: $newSpice).onSubmit(addSpice).accessibilityIdentifier("jar-spice-new")
+            NamedField(nil, text: $newSpice, example: Text("Add your own spice")).onSubmit(addSpice).accessibilityIdentifier("jar-spice-new")
             Button("Add", action: addSpice).buttonStyle(QuietButtonStyle(area: .jars))
                 .disabled(newSpice.trimmingCharacters(in: .whitespaces).isEmpty).accessibilityIdentifier("jar-spice-add")
         }
@@ -183,9 +183,9 @@ struct JarFormScreen: View {
             HStack {
                 Text(a)
                 Spacer(minLength: Theme.gap)
-                TextField("Amount, e.g. 40 g", text: Binding(
+                NamedField(nil, text: Binding(
                     get: { batch.additionAmounts[a] ?? "" },
-                    set: { batch.additionAmounts[a] = $0.isEmpty ? nil : $0 }))
+                    set: { batch.additionAmounts[a] = $0.isEmpty ? nil : $0 }), example: Text("Amount, e.g. 40 g"))
                     .multilineTextAlignment(.trailing).frame(maxWidth: 180)
                     .accessibilityIdentifier("jar-spice-amount-\(a)")
             }
@@ -193,7 +193,7 @@ struct JarFormScreen: View {
     }
 
     @ViewBuilder private var equipment: some View {
-        TextField("Vessel, e.g. Glass jar, crock", text: $batch.vesselType).accessibilityIdentifier("jar-vessel")
+        NamedField(Text("Vessel"), text: $batch.vesselType, example: Text("e.g. Glass jar, crock"), phone: Text("Vessel, e.g. Glass jar, crock")).accessibilityIdentifier("jar-vessel")
         Picker("Weight", selection: $batch.weightType) {
             ForEach(Logic.WEIGHT_TYPES + (Logic.WEIGHT_TYPES.contains(batch.weightType) ? [] : [batch.weightType]), id: \.self) { Text($0).tag($0) }
         }.accessibilityIdentifier("jar-weight")

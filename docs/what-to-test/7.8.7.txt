@@ -1,0 +1,7 @@
+FermentLog 7.8.7: every box to type in now has a frame.
+
+Please check:
+
+1. New jar, More details: every empty box is easy to see, by day and by night.
+2. A recipe > Edit: the Ingredients and Method boxes have frames.
+3. Settings > Version says 7.8.7.

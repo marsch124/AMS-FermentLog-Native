@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.6"
+    static let appVersion = "7.8.7"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,10 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.7 (build 33)", date: "31 Dec 2026", lines: [
+            "Fixed: you can now see where to type, on the Mac, iPhone and iPad, by day and by night. Before: on the recipe, jar, bake and settings pages many empty boxes had no frame at all. Now: every box to type in has a clear frame.",
+            "Changed: on the Mac the name stands left of its box (Title, Total time, Name …) and you type from the box's left edge. Before: the text ran in from the right. A box that had no name says inside what to write.",
+        ]),
         Release(version: "7.8.6 (build 32)", date: "27 Dec 2026", lines: [
             "Fixed: changes that could undo themselves when the clock of one of your devices runs ahead. Before: something changed on that device carried a time in the future, and until that time had passed, a name in Your lists you changed on another device could jump back to the old version without a word. The last version cured this for saving, removing and settings; now it is cured for the other changes too.",
             "Fixed: people, vegetables, cuts and spices that came in with a backup from the old web app. Before: they could be gone again after the first save. Now: they stay.",

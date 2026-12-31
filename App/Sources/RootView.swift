@@ -61,6 +61,8 @@ struct RootView: View {
             if wide { split } else { tabs }
         }
         .preferredColorScheme(scheme)
+        // 7.8.7: every box to type in has a frame that shows when it is empty, by day and by night.
+        .textFieldStyle(.seen)
         .overlay(alignment: .bottom) {
             if let t = store.toast {
                 ToastView(toast: t)

@@ -69,11 +69,11 @@ struct RecipeStepsSection: View {
     private func fields(_ s: Binding<RecipeStep>) -> some View {
         let id = s.wrappedValue.id
         return VStack(alignment: .leading, spacing: Theme.tight) {
-            TextField("Step title", text: s.title).font(.body.weight(.semibold))
+            NamedField(nil, text: s.title, example: Text("Step title")).font(.body.weight(.semibold))
                 .accessibilityIdentifier("recipe-step-title-\(id)")
-            TextField("Time (for example 1 h)", text: s.time).font(.subheadline)
+            NamedField(nil, text: s.time, example: Text("Time (for example 1 h)")).font(.subheadline)
                 .accessibilityIdentifier("recipe-step-time-\(id)")
-            TextField("What to do", text: s.detail, axis: .vertical).font(.subheadline).lineLimit(1...6)
+            NamedField(nil, text: s.detail, example: Text("What to do"), axis: .vertical).font(.subheadline).lineLimit(1...6)
                 .accessibilityIdentifier("recipe-step-detail-\(id)")
             PhotoStrip(names: s.photos, area: .recipes)   // 7.3: a step's own pictures
             Button("Remove") { steps.removeAll { $0.id == id } }

@@ -16,7 +16,8 @@ struct SettingsAISection: View {
                 .padding(.top, Theme.tight)
             }
             .accessibilityIdentifier("settings-ai-about")
-            SecureField("Your key (sk-ant-…)", text: $draft)
+            SecureField("Your key (sk-ant-…)", text: $draft, prompt: Text("Your key (sk-ant-…)"))
+                .labelsHidden()
                 .textContentType(.password)
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("settings-ai-key")

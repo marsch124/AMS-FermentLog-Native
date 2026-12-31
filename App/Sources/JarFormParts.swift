@@ -37,7 +37,7 @@ struct JarChoicePicker: View {
         }
         .accessibilityIdentifier(id)
         if pick == Self.addOwn {
-            TextField("New \(title.lowercased())", text: $custom)
+            NamedField(nil, text: $custom, example: Text("New \(title.lowercased())"))
                 .accessibilityIdentifier("\(id)-custom")
         }
     }

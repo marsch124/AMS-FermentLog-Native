@@ -25,35 +25,35 @@ struct RecipeFormScreen: View {
                 }
             }
             Section {
-                TextField("Title", text: $r.title).accessibilityIdentifier("recipe-title")
+                NamedField(Text("Title"), text: $r.title).accessibilityIdentifier("recipe-title")
                 Picker("Category", selection: $r.category) {
                     ForEach(Logic.RECIPE_CATEGORIES, id: \.self) { Text($0).tag($0) }
                 }.accessibilityIdentifier("recipe-category")
-                TextField("Description", text: $r.description, axis: .vertical).lineLimit(1...5)
+                NamedField(Text("Description"), text: $r.description, axis: .vertical).lineLimit(1...5)
                     .accessibilityIdentifier("recipe-description")
             } header: { SectionHeading("Recipe", area: .recipes) }
             Section { PhotoStrip(names: $r.photos, area: .recipes) } header: { SectionHeading("Pictures", area: .recipes) }
             Section {
-                TextEditor(text: $ingredients).frame(minHeight: 90).accessibilityIdentifier("recipe-ingredients")
+                TextEditor(text: $ingredients).frame(minHeight: 90).scrollContentBackground(.hidden).modifier(SeenBox()).accessibilityIdentifier("recipe-ingredients")
             } header: { SectionHeading("Ingredients", area: .recipes) } footer: { Text("One per line").font(.caption) }
             Section {
-                TextEditor(text: $equipment).frame(minHeight: 60).accessibilityIdentifier("recipe-equipment")
+                TextEditor(text: $equipment).frame(minHeight: 60).scrollContentBackground(.hidden).modifier(SeenBox()).accessibilityIdentifier("recipe-equipment")
             } header: { SectionHeading("Equipment", area: .recipes) } footer: { Text("One per line").font(.caption) }
             Section {
-                TextField("Hands-on time", text: $r.activeTime).accessibilityIdentifier("recipe-active-time")
-                TextField("Total time", text: $r.totalTime).accessibilityIdentifier("recipe-total-time")
-                TextField("Makes, e.g. 1.5 L jar", text: $r.makes).accessibilityIdentifier("recipe-makes")
-                TextField("Salt, e.g. 2 %", text: $r.salt).accessibilityIdentifier("recipe-salt")
+                NamedField(Text("Hands-on time"), text: $r.activeTime).accessibilityIdentifier("recipe-active-time")
+                NamedField(Text("Total time"), text: $r.totalTime).accessibilityIdentifier("recipe-total-time")
+                NamedField(Text("Makes"), text: $r.makes, example: Text("e.g. 1.5 L jar"), phone: Text("Makes, e.g. 1.5 L jar")).accessibilityIdentifier("recipe-makes")
+                NamedField(Text("Salt"), text: $r.salt, example: Text("e.g. 2 %"), phone: Text("Salt, e.g. 2 %")).accessibilityIdentifier("recipe-salt")
             } header: { SectionHeading("Time and facts", area: .recipes) }
             RecipeStepsSection(steps: $r.steps)
             Section {
-                TextEditor(text: $fermenting).frame(minHeight: 60).accessibilityIdentifier("recipe-while-fermenting")
+                TextEditor(text: $fermenting).frame(minHeight: 60).scrollContentBackground(.hidden).modifier(SeenBox()).accessibilityIdentifier("recipe-while-fermenting")
             } header: { SectionHeading("While it ferments", area: .recipes) } footer: { Text("One per line, e.g. Day 5 · tangy · pH 4.1").font(.caption) }
             Section {
-                TextEditor(text: $tips).frame(minHeight: 60).accessibilityIdentifier("recipe-tips")
+                TextEditor(text: $tips).frame(minHeight: 60).scrollContentBackground(.hidden).modifier(SeenBox()).accessibilityIdentifier("recipe-tips")
             } header: { SectionHeading("Tips", area: .recipes) } footer: { Text("One per line").font(.caption) }
             Section {
-                TextField("Storage notes", text: $r.storage, axis: .vertical).lineLimit(1...5)
+                NamedField(nil, text: $r.storage, example: Text("Storage notes"), axis: .vertical).lineLimit(1...5)
                     .accessibilityIdentifier("recipe-storage")
             } header: { SectionHeading("Storage and keeping", area: .recipes) }
             if let id = recipeID, store.data.recipe(id) != nil {

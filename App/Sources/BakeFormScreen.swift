@@ -35,7 +35,7 @@ struct BakeFormScreen: View {
         return Form {
             if bakeID == nil && AI.hasKey { BakeAIFill(bake: b, recipes: recipes) }
             Section {
-                TextField("Name", text: b.name).accessibilityIdentifier("bake-name")
+                NamedField(Text("Name"), text: b.name).accessibilityIdentifier("bake-name")
                 Picker("Category", selection: b.category) {
                     ForEach(Logic.BAKE_CATEGORIES, id: \.self) { Text($0).tag($0) }
                 }.accessibilityIdentifier("bake-category")
@@ -59,7 +59,7 @@ struct BakeFormScreen: View {
                 ChipPicker(options: Logic.BAKE_PROBLEMS, selection: b.problems, area: .bakes, id: "bake-problem")
             } header: { SectionHeading("Problems", area: .bakes) }
             Section {
-                TextField("Notes", text: b.notes, axis: .vertical).lineLimit(2...8).accessibilityIdentifier("bake-notes")
+                NamedField(nil, text: b.notes, example: Text("Notes"), axis: .vertical).lineLimit(2...8).accessibilityIdentifier("bake-notes")
             } header: { SectionHeading("Notes", area: .bakes) }
             if bakeID != nil {
                 Section {
@@ -124,7 +124,7 @@ struct BakeAIFill: View {
 
     var body: some View {
         Section("Describe the bake and let AI fill this in") {
-            TextField("e.g. Sourdough boule yesterday, crust 4, crumb a bit dense", text: $text, axis: .vertical)
+            NamedField(nil, text: $text, example: Text("e.g. Sourdough boule yesterday, crust 4, crumb a bit dense"), axis: .vertical)
                 .lineLimit(2...5).accessibilityIdentifier("bake-ai-text")
             Button(busy ? "Working…" : "Fill this in") { run() }
                 .buttonStyle(QuietButtonStyle(area: .bakes))

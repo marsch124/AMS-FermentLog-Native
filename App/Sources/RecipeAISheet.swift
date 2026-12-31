@@ -16,8 +16,7 @@ struct RecipeAISheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Theme.gap) {
                 Text(prompt).font(.subheadline).foregroundStyle(Theme.muted)
-                TextEditor(text: $text).frame(minHeight: 120).padding(4)
-                    .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 8))
+                TextEditor(text: $text).frame(minHeight: 120).scrollContentBackground(.hidden).modifier(SeenBox())
                     .accessibilityIdentifier("\(id)-text")
                 if !problem.isEmpty { Text(problem).font(.caption).foregroundStyle(Theme.problem) }
                 Button(working ? "Working\u{2026}" : button) {

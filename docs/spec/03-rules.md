@@ -240,3 +240,9 @@ The notification delegate and the "Burped" buttons are set in `AMSFermentLogApp.
 ## Every change holds when a clock runs ahead (7.8.6)
 - The newest change per item wins, so a change must never carry an older date than the version it replaces. `Date.change(after:now:)` gives now, or one second past the replaced version when that one lies in the future. Records get it in `Store.upsert`, `tombstone` and `untombstone`, the settings in `updateSettings`, and since 7.8.6 also Rename and Remove in Your lists (`SettingsListEdit`: the settings and every jar and template they touch) and the names a web import adds to the settings (`WebImport.merge`). Equal dates: the second argument of `merged` wins, so on a save this device's own change does (before: the file's). Limit: the date only looks at the version this device knows; a version with a future date that has not arrived yet still wins when it does.
 - Tests: SlowStart784Tests.testListEditsHoldWhenAClockRunsAhead, testImportedNamesSurviveTheFirstSave, testSameDateKeepsTheChangeMadeHere.
+
+## Every box to type in is seen (7.8.7)
+- One box: `SeenBox` / `.textFieldStyle(.seen)` (`SeenBox.swift`), set on the root view and the Mac Settings window; the four recipe TextEditors and the AI sheet's editor use the modifier. The same on Mac, iPhone and iPad.
+- The app's own framed boxes (`fieldBox()`, the search boxes) stay.
+- `NamedField` (`NamedField.swift`): in a form on the Mac the name stands left of the box and typing starts at the left edge; a box whose section already names it shows the words inside. On iPhone and iPad the grey words inside the empty box are the same as before.
+- Accessibility identifiers are unchanged.

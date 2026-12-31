@@ -96,7 +96,7 @@ struct ServingSheet: View {
                     ChipPicker(options: Logic.servingChoices(store.data.liveBatches), selection: Binding(
                         get: { pick }, set: { new in pick = Array(new.suffix(1)); if !pick.isEmpty { other = "" } }),
                                area: .jars, id: "serving-food", color: Theme.live)
-                    TextField("Something else, e.g. Kvass", text: $other).accessibilityIdentifier("serving-other")
+                    NamedField(nil, text: $other, example: Text("Something else, e.g. Kvass")).accessibilityIdentifier("serving-other")
                     DatePicker("When", selection: $when).accessibilityIdentifier("serving-when")
                 } header: { SectionHeading("What did you have?", area: .jars) }
                 footer: { Text("Your jars that are fermenting or in the fridge come first. Pick one.").font(.caption) }

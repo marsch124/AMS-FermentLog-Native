@@ -30,7 +30,7 @@ struct SettingsPeopleSection: View {
             }
             if people.count > 1 { SettingsNote("Tap a name to log as that person.") }
             HStack(spacing: Theme.gap) {
-                TextField("Add a name", text: $newName)
+                NamedField(nil, text: $newName, example: Text("Add a name"))
                     .onSubmit(add)
                     .accessibilityIdentifier("settings-person-name")
                 Button("Add", action: add)

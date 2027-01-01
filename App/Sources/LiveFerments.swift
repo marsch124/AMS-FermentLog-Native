@@ -82,6 +82,7 @@ struct ServingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pick: [String] = PictureArgs.has("sheetServing") ? ["Kefir"] : []
     @State private var other = ""
+    @State private var finding = false
     @State private var when = Date()
 
     private var food: String {
@@ -96,6 +97,12 @@ struct ServingSheet: View {
                     ChipPicker(options: Logic.servingChoices(store.data.liveBatches), selection: Binding(
                         get: { pick }, set: { new in pick = Array(new.suffix(1)); if !pick.isEmpty { other = "" } }),
                                area: .jars, id: "serving-food", color: Theme.live)
+                    let choices = Logic.servingChoices(store.data.liveBatches)
+                    if choices.count > AppPicks.many {
+                        SearchPickButton(items: AppPicks.words(choices), chosen: Set(pick), label: "Find a food",
+                                         tint: Theme.live, key: "serving-find", isOpen: $finding,
+                                         add: { other = $0; pick = [] }) { pick = [$0]; other = "" }
+                    }
                     NamedField(nil, text: $other, example: Text("Something else, e.g. Kvass")).accessibilityIdentifier("serving-other")
                     DatePicker("When", selection: $when).accessibilityIdentifier("serving-when")
                 } header: { SectionHeading("What did you have?", area: .jars) }
@@ -123,7 +130,7 @@ struct ServingSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .cancelSave(area: .jars, canSave: !food.isEmpty, onCancel: { dismiss() }, onSave: save)
+            .cancelSave(area: .jars, canSave: !food.isEmpty, onCancel: { if !finding { dismiss() } }, onSave: { if !finding { save() } })
         }
         #if os(macOS)
         .frame(minWidth: 460, minHeight: 480)

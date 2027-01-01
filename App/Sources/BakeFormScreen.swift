@@ -10,6 +10,7 @@ struct BakeFormScreen: View {
 
     @State private var bake: Bake?
     @State private var confirmDelete = false
+    @State private var pickingRecipe = false
 
     var body: some View {
         Group {
@@ -41,10 +42,8 @@ struct BakeFormScreen: View {
                 }.accessibilityIdentifier("bake-category")
                 DatePicker("Date", selection: BakeDate.binding(b.bakeDate), displayedComponents: .date)
                     .accessibilityIdentifier("bake-date")
-                Picker("Recipe", selection: Binding(get: { b.wrappedValue.recipeID }, set: { pick($0, recipes, b) })) {
-                    Text("None").tag("")
-                    ForEach(recipes) { Text($0.title.isEmpty ? "Untitled" : $0.title).tag($0.id) }
-                }.accessibilityIdentifier("bake-recipe")
+                SearchPickButton(title: "Recipe", items: AppPicks.recipes(recipes, chosen: b.wrappedValue.recipeID, chosenTitle: b.wrappedValue.recipeTitle),
+                                 chosen: [b.wrappedValue.recipeID], tint: Area.bakes.color, key: "bake-recipe", isOpen: $pickingRecipe) { pick($0, recipes, b) }
                 LoggedByPicker(name: b.loggedBy)
             }
             Section { PhotoStrip(names: b.photos, area: .bakes) } header: { SectionHeading("Photos", area: .bakes) }
@@ -73,7 +72,7 @@ struct BakeFormScreen: View {
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
         .tint(Area.bakes.color)
-        .cancelSave(area: .bakes, onCancel: { dismiss() }, onSave: save)
+        .cancelSave(area: .bakes, onCancel: { if !pickingRecipe { dismiss() } }, onSave: { if !pickingRecipe { save() } })
         .confirmationDialog("Delete this bake?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete this bake", role: .destructive) { delete() }
             Button("Keep it", role: .cancel) {}
@@ -81,8 +80,10 @@ struct BakeFormScreen: View {
     }
 
     private func pick(_ id: String, _ recipes: [Recipe], _ b: Binding<Bake>) {
+        // A removed recipe keeps the title the bake already has.
+        let kept = !id.isEmpty && id == b.wrappedValue.recipeID ? b.wrappedValue.recipeTitle : ""
         b.wrappedValue.recipeID = id
-        b.wrappedValue.recipeTitle = recipes.first { $0.id == id }?.title ?? ""
+        b.wrappedValue.recipeTitle = recipes.first { $0.id == id }?.title ?? kept
     }
 
     private func save() {

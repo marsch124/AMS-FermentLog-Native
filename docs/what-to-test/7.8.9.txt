@@ -1,0 +1,7 @@
+AMS FermentLog 7.8.9
+
+New: a search box in the long lists.
+
+1. Change a jar: tap Vegetable and type a few letters. Is yours quick to find?
+2. In a bake, add a lesson: is "From a jar or bake" easy now?
+3. Type a new vegetable and tap Add. Does it stay on the jar?

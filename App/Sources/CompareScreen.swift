@@ -19,6 +19,10 @@ struct CompareFlow: View {
                 if others.isEmpty {
                     Text("There is no other jar to compare with.").foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityIdentifier("compare-none")
+                } else if others.count > AppPicks.many {
+                    // 7.8.9: many jars — the list with a search.
+                    SearchPickList(items: AppPicks.jars(others), chosen: [], tint: Area.jars.color, key: "compare-find",
+                                   pick: { other = $0 }, close: { dismiss() })
                 } else {
                     List(others) { j in
                         Button { other = j.id } label: {

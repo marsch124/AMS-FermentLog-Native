@@ -2,7 +2,7 @@ import Foundation
 
 /// The single source for the version the app shows and "What's new". The words of "How it works" are in GuideContent.swift.
 enum Guide {
-    static let appVersion = "7.8.8"
+    static let appVersion = "7.8.9"
 
     struct Release: Identifiable {
         let version: String
@@ -12,6 +12,12 @@ enum Guide {
     }
 
     static let releases: [Release] = [
+        Release(version: "7.8.9 (build 35)", date: "1 Jan 2027", lines: [
+            "New: the long lists have a search box. Type a few letters and the list narrows: Vegetable and Form on a jar, Start from a template, Recipe on a bake and on a lesson, From a jar or bake on a lesson, and the vegetable choice on Insights. Before: plain menus.",
+            "New: on Vegetable and Form you can also type a new word in the search box and tap Add.",
+            "New: when there are more than 12 spices or foods, a Find a spice or Find a food button stands under them.",
+            "New: with more than 12 other jars, Compare with opens the search list.",
+        ]),
         Release(version: "7.8.8 (build 34)", date: "1 Jan 2027", lines: [
             "Fixed: some boxes the last version missed. Before: on a jar's timeline, in the log sheet (your own words), in the lessons of a bake and in the number boxes of a jar, the frame was a pale line on a pale fill and hard to see. Now: they have the same clear frame as every other box, and a tap on its edge starts typing.",
         ]),

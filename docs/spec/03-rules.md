@@ -246,3 +246,13 @@ The notification delegate and the "Burped" buttons are set in `AMSFermentLogApp.
 - `fieldBox()` is the same `SeenBox` since 7.8.8 (before: a pale line on a pale fill). The search boxes keep their own frame. A tap on a box's edge starts typing.
 - `NamedField` (`NamedField.swift`): in a form on the Mac the name stands left of the box and typing starts at the left edge; a box whose section already names it shows the words inside. On iPhone and iPad the grey words inside the empty box are the same as before.
 - Accessibility identifiers are unchanged.
+
+## A search in every long list (7.8.9)
+- The shared list `SearchPick` (`App/Sources/SearchPick.swift`, copied unchanged: search field on top, ready to type; popover on iPad and Mac, sheet on iPhone). What stands on each list is built in `App/Sources/PickItems.swift` (`AppPicks`); tests: `AppPicksTests`, `SearchPickTests`, `testVegetableIsPickedFromTheSearchList`.
+- Jar form: Vegetable (`jar-vegetable`) and Form (`jar-form`, "None" on top): the words, then "Add your own…"; a typed new word offers Add, which picks "Add your own" with that word in the box. "Start from a template" (`jar-template-pick`, "None" on top, vegetable underneath a named template).
+- Bake form: Recipe (`bake-recipe`, A to Z, category underneath). Lesson: Recipe (`lesson-recipe`) and "From a jar or bake" (`lesson-from`, "Jar: …" then "Bake: …" with the day). A chosen recipe that was removed stays listed.
+- Insights: vegetable filter (`insights-vegetable`, "All vegetables" on top).
+- Above 12 (`AppPicks.many`): "Find a spice" under the spice chips (`jar-spice-find`, several ticks, can add), "Find a food" under the "I had some" chips (`serving-find`, one, can type another), and Compare with… shows the search list (`compare-find`) instead of its rows.
+- While a list is open on a page with Cancel and Save, both wait.
+- Not changed: category (3 and 6 choices), weight, lid, who logged it, problem chips (7), speed, appearance.
+- Identifiers on a list: `<key>-search`, `<key>-row-<name>`, `<key>-none`, `<key>-cancel`, `<key>-add`.

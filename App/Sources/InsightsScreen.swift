@@ -17,14 +17,8 @@ struct InsightsScreen: View {
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("insights-switch")
                     if view != "bakes" && allVegs.count > 1 {
-                        Picker("Vegetable", selection: $vegetable) {
-                            Text("All vegetables").tag("")
-                            ForEach(allVegs, id: \.self) { Text($0).tag($0) }
-                        }
-                        .pickerStyle(.menu)
-                        .labelsHidden()
-                        .tint(Area.insights.color)
-                        .accessibilityIdentifier("insights-vegetable")
+                        SearchPickButton(items: AppPicks.vegetableFilter(allVegs), chosen: [vegetable], tint: Area.insights.color,
+                                         key: "insights-vegetable") { vegetable = $0 }
                     }
                     Spacer(minLength: 0)
                 }

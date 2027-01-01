@@ -15,6 +15,11 @@ struct JarFormScreen: View {
     @State private var vegCustom = ""
     @State private var formPick = ""
     @State private var formCustom = ""
+    @State private var pickingTemplate = false
+    @State private var pickingVegetable = false
+    @State private var pickingForm = false
+    @State private var pickingSpice = false
+    private var listOpen: Bool { pickingTemplate || pickingVegetable || pickingForm || pickingSpice }
     @State private var newSpice = ""
     @State private var templateName = ""
     @State private var askTemplate = false
@@ -45,7 +50,7 @@ struct JarFormScreen: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .cancelSave(area: .jars, canSave: !vegetable.isEmpty && !missing, onCancel: { dismiss() }, onSave: save)
+        .cancelSave(area: .jars, canSave: !vegetable.isEmpty && !missing, onCancel: { if !listOpen { dismiss() } }, onSave: { if !listOpen { save() } })
         .onAppear(perform: load)
     }
 
@@ -114,11 +119,8 @@ struct JarFormScreen: View {
         if !presets.isEmpty || AI.hasKey {
             Section {
                 if !presets.isEmpty {
-                    Picker("Start from a template", selection: Binding(get: { "" }, set: { applyPreset($0) })) {
-                        Text("None").tag("")
-                        ForEach(presets) { Text($0.name.isEmpty ? $0.vegetable : $0.name).tag($0.id) }
-                    }
-                    .accessibilityIdentifier("jar-template-pick")
+                    SearchPickButton(title: "Start from a template", items: AppPicks.templates(presets), chosen: [""],
+                                     tint: Area.jars.color, key: "jar-template-pick", isOpen: $pickingTemplate) { applyPreset($0) }
                 }
                 if AI.hasKey {
                     NamedField(nil, text: $aiText, example: Text("Describe it and let AI fill this in"), axis: .vertical).lineLimit(2...5)
@@ -138,7 +140,7 @@ struct JarFormScreen: View {
     /// the salt calculator and the salt.
     @ViewBuilder private var basics: some View {
         NamedField(Text("Name"), text: $batch.name, example: Text("e.g. Spicy carrot #1"), phone: Text("Name, e.g. Spicy carrot #1")).accessibilityIdentifier("jar-name")
-        JarChoicePicker(title: "Vegetable", options: vegOptions, pick: $vegPick, custom: $vegCustom, id: "jar-vegetable")
+        JarChoicePicker(title: "Vegetable", options: vegOptions, pick: $vegPick, custom: $vegCustom, id: "jar-vegetable", isOpen: $pickingVegetable)
         if method == .dry {
             JarNumberField(title: "Vegetables (g)", value: $batch.vegGrams, id: "jar-veg-grams")
         } else {
@@ -160,7 +162,7 @@ struct JarFormScreen: View {
 
     /// 7.4: the rest of the jar's facts, under More details.
     @ViewBuilder private var details: some View {
-        JarChoicePicker(title: "Form", options: formOptions, allowNone: true, pick: $formPick, custom: $formCustom, id: "jar-form")
+        JarChoicePicker(title: "Form", options: formOptions, allowNone: true, pick: $formPick, custom: $formCustom, id: "jar-form", isOpen: $pickingForm)
         DatePicker("Start date", selection: Binding(
             get: { Logic.date(fromDay: batch.startDate) ?? Date() },
             set: { batch.startDate = Logic.isoDay($0) }), displayedComponents: .date)
@@ -173,6 +175,13 @@ struct JarFormScreen: View {
 
     @ViewBuilder private var spices: some View {
         ChipPicker(options: spiceOptions, selection: $batch.additions, area: .jars, id: "jar-spice")
+        if spiceOptions.count > AppPicks.many {
+            SearchPickButton(items: AppPicks.words(spiceOptions), chosen: Set(batch.additions), several: true, label: "Find a spice",
+                             tint: Area.jars.color, key: "jar-spice-find", isOpen: $pickingSpice,
+                             add: { newSpice = $0; addSpice() }) { a in
+                if batch.additions.contains(a) { batch.additions.removeAll { $0 == a } } else { batch.additions.append(a) }
+            }
+        }
         HStack {
             NamedField(nil, text: $newSpice, example: Text("Add your own spice")).onSubmit(addSpice).accessibilityIdentifier("jar-spice-new")
             Button("Add", action: addSpice).buttonStyle(QuietButtonStyle(area: .jars))

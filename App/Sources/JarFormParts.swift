@@ -29,13 +29,11 @@ struct JarChoicePicker: View {
     @Binding var pick: String
     @Binding var custom: String
     var id: String
+    /// The page waits with Cancel and Save while the list is open.
+    @Binding var isOpen: Bool
     var body: some View {
-        Picker(title, selection: $pick) {
-            if allowNone { Text("None").tag("") }
-            ForEach(options, id: \.self) { Text($0).tag($0) }
-            Text("Add your own…").tag(Self.addOwn)
-        }
-        .accessibilityIdentifier(id)
+        SearchPickButton(title: title, items: AppPicks.choices(options, allowNone: allowNone), chosen: [pick], tint: Area.jars.color,
+                         key: id, isOpen: $isOpen, add: { custom = $0; pick = Self.addOwn }) { pick = $0 }
         if pick == Self.addOwn {
             NamedField(nil, text: $custom, example: Text("New \(title.lowercased())"))
                 .accessibilityIdentifier("\(id)-custom")

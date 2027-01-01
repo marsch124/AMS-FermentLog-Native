@@ -35,15 +35,7 @@ struct BakeLessonsSection: View {
             TextField("e.g. A longer cold proof gives a tangier, more open crumb", text: $text, axis: .vertical)
                 .fieldBox().accessibilityIdentifier("lesson-text")
             LoggedByPicker(name: $by)
-            Picker("Recipe", selection: $recipeID) {
-                Text("None").tag("")
-                ForEach(store.data.liveRecipes) { Text($0.title.isEmpty ? "Untitled" : $0.title).tag($0.id) }
-            }.accessibilityIdentifier("lesson-recipe")
-            Picker("From a jar or bake", selection: $from) {
-                Text("None").tag("")
-                ForEach(store.data.liveBatches) { Text("Jar: \($0.title)").tag("batch:\($0.id)") }
-                ForEach(store.data.liveBakes) { Text("Bake: \($0.name.isEmpty ? $0.category : $0.name)").tag("bake:\($0.id)") }
-            }.accessibilityIdentifier("lesson-from")
+            LessonPickers(recipeID: $recipeID, from: $from)
             Button("Add lesson") { add() }
                 .buttonStyle(PrimaryButtonStyle(area: .bakes))
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -63,5 +55,19 @@ struct BakeLessonsSection: View {
     private func remove(_ l: Lesson) {
         store.remove(lesson: l.id)
         store.showToast("Lesson removed", undo: { store.restore(lesson: l.id) })
+    }
+}
+
+/// The two lists of the lesson form, in a view of their own so they are not built again at every typed letter.
+private struct LessonPickers: View {
+    @EnvironmentObject var store: Store
+    @Binding var recipeID: String
+    @Binding var from: String
+
+    var body: some View {
+        SearchPickButton(title: "Recipe", items: AppPicks.recipes(store.data.liveRecipes, chosen: recipeID), chosen: [recipeID],
+                         tint: Area.bakes.color, key: "lesson-recipe") { recipeID = $0 }
+        SearchPickButton(title: "From a jar or bake", items: AppPicks.sources(jars: store.data.liveBatches, bakes: store.data.liveBakes),
+                         chosen: [from], tint: Area.bakes.color, key: "lesson-from") { from = $0 }
     }
 }

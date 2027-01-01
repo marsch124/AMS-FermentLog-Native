@@ -30,4 +30,31 @@ final class AppUITests: XCTestCase {
         // 30 s: the first launch on GitHub's shared Mac can take long (6.6's run timed out at 10 s while the other 74 passed).
         XCTAssertTrue(tab.waitForExistence(timeout: 30) || side.waitForExistence(timeout: 2))
     }
+
+    /// 7.8.9: Vegetable on a jar opens the list with a search; typing narrows it, a tap chooses.
+    func testVegetableIsPickedFromTheSearchList() {
+        let app = launch(part: "jars")
+        func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+        XCTAssertTrue(el("jar-row-b_sample_cabbage").waitForExistence(timeout: 30))
+        el("jar-row-b_sample_cabbage").tap()
+        XCTAssertTrue(el("jar-edit").waitForExistence(timeout: 8))
+        el("jar-edit").tap()
+        let vegetable = app.buttons["jar-vegetable"]
+        XCTAssertTrue(vegetable.waitForExistence(timeout: 8))
+        vegetable.tap()
+        let search = app.textFields["jar-vegetable-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("beet")
+        XCTAssertFalse(app.buttons["jar-vegetable-row-Carrot"].exists)
+        let row = app.buttons["jar-vegetable-row-Beetroot"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "vegetable-search"
+        shot.lifetime = .keepAlways
+        add(shot)
+        row.tap()
+        XCTAssertTrue(vegetable.waitForExistence(timeout: 5))
+        XCTAssertTrue(vegetable.label.contains("Beetroot"), vegetable.label)
+    }
 }

@@ -243,6 +243,6 @@ The notification delegate and the "Burped" buttons are set in `AMSFermentLogApp.
 
 ## Every box to type in is seen (7.8.7)
 - One box: `SeenBox` / `.textFieldStyle(.seen)` (`SeenBox.swift`), set on the root view, the Mac Settings window and in `NamedField` (a Mac sheet does not take it from the page behind); the four recipe TextEditors and the AI sheet's editor use the modifier. The same on Mac, iPhone and iPad.
-- The app's own framed boxes (`fieldBox()`, the search boxes) stay.
+- `fieldBox()` is the same `SeenBox` since 7.8.8 (before: a pale line on a pale fill). The search boxes keep their own frame. A tap on a box's edge starts typing.
 - `NamedField` (`NamedField.swift`): in a form on the Mac the name stands left of the box and typing starts at the left edge; a box whose section already names it shows the words inside. On iPhone and iPad the grey words inside the empty box are the same as before.
 - Accessibility identifiers are unchanged.

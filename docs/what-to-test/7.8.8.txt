@@ -1,0 +1,8 @@
+FermentLog 7.8.8: the boxes 7.8.7 missed.
+
+Please check:
+
+1. A jar > Step and Taste: the box for your own words is easy to see, by day and by night.
+2. New jar: the number boxes have clear frames.
+3. A bake > Lessons: the box has a clear frame.
+4. Settings > Version says 7.8.8.
